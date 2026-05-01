@@ -5,7 +5,8 @@ services:
     build: .
     container_name: isb_server
     environment:
-      - SERVER_NAME=ISB Server
+      - SERVER_NAME=Islamabad Server
+      - CITY_CODE=isb
     expose:
       - "3000"
 
@@ -13,7 +14,8 @@ services:
     build: .
     container_name: lhr_server
     environment:
-      - SERVER_NAME=LHR Server
+      - SERVER_NAME=Lahore Server
+      - CITY_CODE=lhr
     expose:
       - "3000"
 
@@ -21,7 +23,26 @@ services:
     build: .
     container_name: khi_server
     environment:
-      - SERVER_NAME=KHI Server
+      - SERVER_NAME=Karachi Server
+      - CITY_CODE=khi
+    expose:
+      - "3000"
+
+  pew:
+    build: .
+    container_name: pew_server
+    environment:
+      - SERVER_NAME=Peshawar Server
+      - CITY_CODE=pew
+    expose:
+      - "3000"
+
+  mux:
+    build: .
+    container_name: mux_server
+    environment:
+      - SERVER_NAME=Multan Server
+      - CITY_CODE=mux
     expose:
       - "3000"
 
@@ -37,3 +58,5 @@ services:
       - isb
       - lhr
       - khi
+      - pew
+      - mux

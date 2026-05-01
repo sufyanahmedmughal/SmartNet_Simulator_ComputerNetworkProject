@@ -1,92 +1,1232 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Smart Network Dashboard</title>
-  <style>
-    body { font-family: Arial; padding: 20px; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pakistan Network Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap');
 
-    .box {
-      border: 1px solid #ccc;
-      padding: 10px;
-      margin: 10px;
-      display: inline-block;
-      width: 150px;
-    }
+  :root {
+    --bg: #080c14;
+    --panel: #0d1520;
+    --border: #1a2d4a;
+    --accent: #00d4ff;
+    --accent2: #00ff88;
+    --accent3: #ff6b35;
+    --text: #c8dff0;
+    --dim: #4a6a8a;
+    --server-color: #00d4ff;
+    --user-color: #00ff88;
+    --lb-color: #ff6b35;
+    --danger: #ff4444;
+  }
 
-    .up { color: green; }
-    .down { color: red; }
-  </style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+
+  .topbar h1 {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 16px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px var(--accent);
+  }
+
+  .topbar .badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    border: 1px solid;
+  }
+  .badge-lb  { color: var(--lb-color);   border-color: var(--lb-color); }
+  .badge-srv { color: var(--server-color); border-color: var(--server-color); }
+  .badge-usr { color: var(--user-color); border-color: var(--user-color); }
+
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .stat-pill {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+  }
+  .stat-pill span { color: var(--accent2); }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── SIDE PANEL ── */
+  .sidepanel {
+    width: 260px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .sidepanel::-webkit-scrollbar { width: 4px; }
+  .sidepanel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .section-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--dim);
+    padding: 14px 16px 6px;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .form-group {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    color: var(--dim);
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .form-group select,
+  .form-group input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-group select:focus,
+  .form-group input:focus {
+    border-color: var(--accent);
+  }
+
+  .btn {
+    display: block;
+    width: calc(100% - 32px);
+    margin: 10px 16px;
+    padding: 9px;
+    border: none;
+    border-radius: 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .btn-primary:hover { background: #00b8d9; box-shadow: 0 0 12px var(--accent); }
+
+  .btn-green {
+    background: var(--accent2);
+    color: var(--bg);
+  }
+  .btn-green:hover { background: #00e07a; box-shadow: 0 0 12px var(--accent2); }
+
+  .btn-orange {
+    background: var(--lb-color);
+    color: var(--bg);
+  }
+  .btn-orange:hover { background: #e55c28; box-shadow: 0 0 12px var(--lb-color); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+  .btn-danger:hover { background: var(--danger); color: #fff; }
+
+  /* ── NODE LIST ── */
+  .node-list {
+    padding: 8px 16px;
+  }
+
+  .node-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    margin-bottom: 3px;
+    font-size: 12px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .node-item:hover { border-color: var(--border); background: rgba(255,255,255,0.03); }
+  .node-item.selected { border-color: var(--accent); background: rgba(0,212,255,0.07); }
+
+  .node-icon { font-size: 16px; }
+
+  .node-info { flex: 1; }
+  .node-name { font-size: 11px; font-weight: 600; }
+  .node-sub  { font-size: 10px; color: var(--dim); font-family: 'Share Tech Mono', monospace; }
+
+  .node-status {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent2);
+    box-shadow: 0 0 5px var(--accent2);
+  }
+  .node-status.down { background: var(--danger); box-shadow: 0 0 5px var(--danger); }
+
+  /* ── MAP CANVAS ── */
+  .map-area {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #mapCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+
+  /* ── LOG PANEL ── */
+  .log-panel {
+    width: 280px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .log-header {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--dim);
+    padding: 14px 16px 6px;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .log-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent2);
+    animation: blink 1.4s infinite;
+  }
+
+  @keyframes blink {
+    0%,100% { opacity:1; }
+    50% { opacity:0.2; }
+  }
+
+  #logOutput {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+  }
+
+  #logOutput::-webkit-scrollbar { width: 4px; }
+  #logOutput::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .log-entry {
+    padding: 4px 6px;
+    border-radius: 3px;
+    margin-bottom: 3px;
+    line-height: 1.5;
+    animation: fadeIn 0.3s ease;
+    border-left: 2px solid transparent;
+  }
+  @keyframes fadeIn { from { opacity:0; transform: translateX(-5px); } to { opacity:1; transform: none; } }
+
+  .log-entry.info  { color: var(--text);    border-color: var(--dim); }
+  .log-entry.ok    { color: var(--accent2); border-color: var(--accent2); }
+  .log-entry.warn  { color: var(--lb-color); border-color: var(--lb-color); }
+  .log-entry.error { color: var(--danger);  border-color: var(--danger); }
+  .log-entry.route { color: var(--accent);  border-color: var(--accent); }
+
+  .log-ts {
+    color: var(--dim);
+    font-size: 10px;
+    display: block;
+  }
+
+  /* ── SEND REQUEST PANEL ── */
+  .send-panel {
+    border-top: 1px solid var(--border);
+    padding: 12px;
+  }
+
+  .send-panel label {
+    font-size: 10px;
+    color: var(--dim);
+    display: block;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .send-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .send-row select {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    border-radius: 4px;
+    outline: none;
+  }
+
+  .send-row select:focus { border-color: var(--accent); }
+
+  .btn-send {
+    padding: 7px 14px;
+    background: var(--accent2);
+    color: var(--bg);
+    border: none;
+    border-radius: 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-send:hover { background: #00e07a; box-shadow: 0 0 12px var(--accent2); }
+
+  /* ── TOOLTIP ── */
+  .tooltip {
+    position: fixed;
+    background: var(--panel);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    pointer-events: none;
+    z-index: 100;
+    display: none;
+    min-width: 160px;
+    box-shadow: 0 0 20px rgba(0,212,255,0.2);
+  }
+
+  .tooltip .tt-name { color: var(--accent); font-size: 12px; margin-bottom: 4px; }
+  .tooltip .tt-row  { color: var(--dim); margin-bottom: 2px; }
+  .tooltip .tt-row span { color: var(--text); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 24px;
+    min-width: 320px;
+    box-shadow: 0 0 40px rgba(0,212,255,0.15);
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn { from { transform: scale(0.9); opacity:0; } to { transform: scale(1); opacity:1; } }
+
+  .modal h3 {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--accent);
+    margin-bottom: 16px;
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+
+  .modal-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .modal input, .modal select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    border-radius: 4px;
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .modal input:focus, .modal select:focus { border-color: var(--accent); }
+
+  .modal label {
+    font-size: 10px;
+    color: var(--dim);
+    display: block;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .modal-btn {
+    flex: 1;
+    padding: 9px;
+    border: none;
+    border-radius: 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+  .modal-btn.confirm { background: var(--accent); color: var(--bg); }
+  .modal-btn.cancel  { background: transparent; color: var(--dim); border: 1px solid var(--border); }
+
+  /* scanning animation for canvas */
+  .scan-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.3;
+    animation: scan 4s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes scan {
+    0%   { top: 0; }
+    100% { top: 100%; }
+  }
+
+  /* request pulse */
+  .req-pulse {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: pulseOut 0.6s ease-out forwards;
+  }
+  @keyframes pulseOut {
+    0%   { transform: scale(0); opacity: 1; }
+    100% { transform: scale(3); opacity: 0; }
+  }
+</style>
 </head>
 <body>
 
-<h2>🌐 Network Control Dashboard</h2>
-
-<select id="location">
-  <option value="isb">Islamabad</option>
-  <option value="lhr">Lahore</option>
-  <option value="khi">Karachi</option>
-</select>
-
-<button onclick="sendRequest()">Send Traffic</button>
-
-<h3>📊 Live Response</h3>
-<p id="output"></p>
-
-<h3>📡 Server Stats</h3>
-
-<div class="box">
-  ISB: <span id="isb" class="up">UP</span><br>
-  Requests: <span id="isbCount">0</span>
+<!-- TOP BAR -->
+<div class="topbar">
+  <h1>📡 PAK-NET DASHBOARD</h1>
+  <div class="badge badge-srv">⬡ SERVERS</div>
+  <div class="badge badge-lb">⊕ LOAD BALANCERS</div>
+  <div class="badge badge-usr">◎ USERS</div>
+  <div class="topbar-right">
+    <div class="stat-pill">Total Requests: <span id="totalReqs">0</span></div>
+    <div class="stat-pill">Active Nodes: <span id="activeNodes">0</span></div>
+    <div class="stat-pill" id="algoDisplay">Algo: <span>Dijkstra</span></div>
+  </div>
 </div>
 
-<div class="box">
-  LHR: <span id="lhr" class="up">UP</span><br>
-  Requests: <span id="lhrCount">0</span>
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDE PANEL -->
+  <div class="sidepanel">
+
+    <div class="section-title">🏙 Add City / Server</div>
+    <div class="form-group">
+      <label>Select City</label>
+      <select id="citySelect">
+        <option value="">-- Choose City --</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Node Type</label>
+      <select id="nodeType">
+        <option value="server">🖥 Server</option>
+        <option value="lb">⊕ Load Balancer</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="addServerNode()">+ Add Server Node</button>
+
+    <div class="section-title">👤 Add User</div>
+    <div class="form-group">
+      <label>User Name</label>
+      <input type="text" id="userName" placeholder="e.g. Ali, Sara..." />
+    </div>
+    <div class="form-group">
+      <label>Connect to City</label>
+      <select id="userCity">
+        <option value="">-- Choose City --</option>
+      </select>
+    </div>
+    <button class="btn btn-green" onclick="addUser()">+ Add User</button>
+
+    <div class="section-title">📋 Nodes</div>
+    <div class="node-list" id="nodeList"></div>
+
+    <div class="section-title">⚙ Controls</div>
+    <button class="btn btn-danger" onclick="clearAll()">✕ Reset All</button>
+
+  </div>
+
+  <!-- MAP -->
+  <div class="map-area">
+    <div class="scan-line"></div>
+    <canvas id="mapCanvas"></canvas>
+  </div>
+
+  <!-- LOG + SEND -->
+  <div class="log-panel">
+    <div class="log-header">
+      <div class="log-dot"></div>
+      LIVE LOG
+    </div>
+    <div id="logOutput"></div>
+
+    <div class="send-panel">
+      <label>Send Request</label>
+      <div class="send-row">
+        <select id="fromUser">
+          <option value="">From User</option>
+        </select>
+      </div>
+      <div class="send-row">
+        <select id="toCity">
+          <option value="">To City (optional)</option>
+        </select>
+        <button class="btn-send" onclick="sendRequest()">SEND</button>
+      </div>
+    </div>
+  </div>
+
 </div>
 
-<div class="box">
-  KHI: <span id="khi" class="up">UP</span><br>
-  Requests: <span id="khiCount">0</span>
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip">
+  <div class="tt-name" id="tt-name">Node</div>
+  <div class="tt-row">Type: <span id="tt-type">-</span></div>
+  <div class="tt-row">City: <span id="tt-city">-</span></div>
+  <div class="tt-row">Requests: <span id="tt-reqs">-</span></div>
+  <div class="tt-row">Status: <span id="tt-status">-</span></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle">Add Node</h3>
+    <div id="modalBody"></div>
+    <div class="modal-row">
+      <button class="modal-btn cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn confirm" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
 </div>
 
 <script>
+// ══════════════════════════════════════════════
+// PAKISTAN CITY DATA  (lat/lon for positioning)
+// ══════════════════════════════════════════════
+const CITY_DB = {
+  isb: { name: "Islamabad",   lat: 33.6844, lon: 73.0479, code: "ISB" },
+  lhr: { name: "Lahore",      lat: 31.5204, lon: 74.3587, code: "LHR" },
+  khi: { name: "Karachi",     lat: 24.8607, lon: 67.0011, code: "KHI" },
+  pew: { name: "Peshawar",    lat: 34.0151, lon: 71.5249, code: "PEW" },
+  mux: { name: "Multan",      lat: 30.1575, lon: 71.5249, code: "MUX" },
+  qta: { name: "Quetta",      lat: 30.1798, lon: 66.9750, code: "QTA" },
+  fsd: { name: "Faisalabad",  lat: 31.4180, lon: 73.0790, code: "FSD" },
+  rwp: { name: "Rawalpindi",  lat: 33.5651, lon: 73.0169, code: "RWP" },
+  gjr: { name: "Gujranwala",  lat: 32.1877, lon: 74.1945, code: "GJR" },
+  hyd: { name: "Hyderabad",   lat: 25.3960, lon: 68.3578, code: "HYD" },
+  skd: { name: "Sialkot",     lat: 32.4945, lon: 74.5229, code: "SKD" },
+  abt: { name: "Abbottabad",  lat: 34.1463, lon: 73.2117, code: "ABT" },
+};
 
-let stats = { isb:0, lhr:0, khi:0 };
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let nodes    = [];   // { id, cityCode, type: 'server'|'lb'|'user', name, requests, status, x, y }
+let edges    = [];   // { a, b, dist }
+let totalReqs = 0;
+let animPackets = []; // moving packets on canvas
+let hoveredNode = null;
 
-async function sendRequest() {
+// ══════════════════════════════════════════════
+// CANVAS SETUP
+// ══════════════════════════════════════════════
+const canvas = document.getElementById('mapCanvas');
+const ctx    = canvas.getContext('2d');
 
-  const loc = document.getElementById("location").value;
-
-  const priority = {
-    isb: ["isb", "lhr", "khi"],
-    lhr: ["lhr", "isb", "khi"],
-    khi: ["khi", "lhr", "isb"]
-  };
-
-  for (let server of priority[loc]) {
-    try {
-
-      const res = await fetch(`http://localhost:8080/${server}/`);
-      const data = await res.text();
-
-      stats[server]++;
-      document.getElementById(server+"Count").innerText = stats[server];
-
-      document.getElementById("output").innerText =
-        `Served by ${server.toUpperCase()} → ${data}`;
-
-      return;
-
-    } catch (err) {
-      document.getElementById(server).innerText = "DOWN";
-      document.getElementById(server).className = "down";
-    }
-  }
-
-  document.getElementById("output").innerText = "All servers failed!";
+function resizeCanvas() {
+  canvas.width  = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  repositionNodes();
+  draw();
 }
 
-</script>
+window.addEventListener('resize', resizeCanvas);
 
+// ══════════════════════════════════════════════
+// CITY → CANVAS POSITION
+// ══════════════════════════════════════════════
+function cityToXY(cityCode) {
+  const city = CITY_DB[cityCode];
+  if (!city) return { x: 200, y: 200 };
+
+  // Pakistan bounding box
+  const minLat = 23.5, maxLat = 36.5;
+  const minLon = 60.0, maxLon = 77.5;
+
+  const pad = 80;
+  const w = canvas.width  - pad * 2;
+  const h = canvas.height - pad * 2;
+
+  const x = pad + ((city.lon - minLon) / (maxLon - minLon)) * w;
+  const y = pad + ((maxLat - city.lat) / (maxLat - minLat)) * h;
+  return { x, y };
+}
+
+function repositionNodes() {
+  nodes.forEach(n => {
+    if (n.cityCode) {
+      const pos = cityToXY(n.cityCode);
+      n.x = pos.x;
+      n.y = pos.y;
+    }
+  });
+}
+
+// ══════════════════════════════════════════════
+// HAVERSINE DISTANCE (km)
+// ══════════════════════════════════════════════
+function haversine(c1, c2) {
+  const R = 6371;
+  const d2r = Math.PI / 180;
+  const dLat = (CITY_DB[c2].lat - CITY_DB[c1].lat) * d2r;
+  const dLon = (CITY_DB[c2].lon - CITY_DB[c1].lon) * d2r;
+  const a = Math.sin(dLat/2)**2 +
+            Math.cos(CITY_DB[c1].lat*d2r) * Math.cos(CITY_DB[c2].lat*d2r) *
+            Math.sin(dLon/2)**2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+}
+
+// ══════════════════════════════════════════════
+// BUILD GRAPH (auto-connect all city nodes)
+// ══════════════════════════════════════════════
+function rebuildEdges() {
+  edges = [];
+  const cityNodes = nodes.filter(n => n.cityCode && n.type !== 'user');
+  const cities    = [...new Set(cityNodes.map(n => n.cityCode))];
+
+  for (let i = 0; i < cities.length; i++) {
+    for (let j = i + 1; j < cities.length; j++) {
+      const dist = haversine(cities[i], cities[j]);
+      edges.push({ a: cities[i], b: cities[j], dist });
+    }
+  }
+}
+
+// ══════════════════════════════════════════════
+// DIJKSTRA — finds shortest city path
+// ══════════════════════════════════════════════
+function dijkstra(fromCity, toCity) {
+  const cities = [...new Set(nodes.filter(n => n.cityCode && n.type !== 'user').map(n => n.cityCode))];
+  if (!cities.includes(fromCity) || !cities.includes(toCity)) return [];
+
+  const dist = {};
+  const prev = {};
+  const visited = new Set();
+
+  cities.forEach(c => { dist[c] = Infinity; prev[c] = null; });
+  dist[fromCity] = 0;
+
+  while (true) {
+    // pick unvisited with min dist
+    let u = null;
+    cities.forEach(c => {
+      if (!visited.has(c) && (u === null || dist[c] < dist[u])) u = c;
+    });
+    if (!u || dist[u] === Infinity || u === toCity) break;
+    visited.add(u);
+
+    edges.forEach(e => {
+      let neighbor = null;
+      if (e.a === u) neighbor = e.b;
+      if (e.b === u) neighbor = e.a;
+      if (!neighbor) return;
+      const alt = dist[u] + e.dist;
+      if (alt < dist[neighbor]) {
+        dist[neighbor] = alt;
+        prev[neighbor] = u;
+      }
+    });
+  }
+
+  // reconstruct path
+  const path = [];
+  let cur = toCity;
+  while (cur) { path.unshift(cur); cur = prev[cur]; }
+  return path[0] === fromCity ? path : [];
+}
+
+// ══════════════════════════════════════════════
+// DRAWING
+// ══════════════════════════════════════════════
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // background grid
+  ctx.strokeStyle = 'rgba(26,45,74,0.4)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x < canvas.width; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+  for (let y = 0; y < canvas.height; y += 40) {
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width, y); ctx.stroke();
+  }
+
+  // draw edges
+  edges.forEach(e => {
+    const aNodes = nodes.filter(n => n.cityCode === e.a && n.type !== 'user');
+    const bNodes = nodes.filter(n => n.cityCode === e.b && n.type !== 'user');
+    if (!aNodes.length || !bNodes.length) return;
+
+    const ax = aNodes[0].x, ay = aNodes[0].y;
+    const bx = bNodes[0].x, by = bNodes[0].y;
+
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(bx, by);
+    ctx.strokeStyle = 'rgba(26,45,74,0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6,6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // distance label
+    const mx = (ax + bx) / 2;
+    const my = (ay + by) / 2;
+    ctx.fillStyle = '#2a4a6a';
+    ctx.font = '9px Share Tech Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(e.dist + ' km', mx, my - 4);
+  });
+
+  // draw user→city connections
+  nodes.filter(n => n.type === 'user' && n.cityCode).forEach(u => {
+    const cityNode = nodes.find(n => n.cityCode === u.cityCode && n.type !== 'user');
+    if (!cityNode) return;
+    ctx.beginPath();
+    ctx.moveTo(u.x, u.y);
+    ctx.lineTo(cityNode.x, cityNode.y);
+    ctx.strokeStyle = 'rgba(0,255,136,0.3)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4,4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  // draw animated packets
+  animPackets.forEach(p => {
+    const t = p.progress;
+    const x = p.x1 + (p.x2 - p.x1) * t;
+    const y = p.y1 + (p.y2 - p.y1) * t;
+
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 12;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // trail
+    ctx.beginPath();
+    const tx1 = p.x1 + (p.x2-p.x1) * Math.max(0, t-0.15);
+    const ty1 = p.y1 + (p.y2-p.y1) * Math.max(0, t-0.15);
+    ctx.moveTo(tx1, ty1);
+    ctx.lineTo(x, y);
+    ctx.strokeStyle = p.color;
+    ctx.globalAlpha = 0.4;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
+  // draw nodes
+  nodes.forEach(n => drawNode(n));
+}
+
+function drawNode(n) {
+  const isHovered = hoveredNode && hoveredNode.id === n.id;
+
+  // glow ring
+  if (n.type !== 'user' && n.status === 'up') {
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, 22, 0, Math.PI*2);
+    const g = ctx.createRadialGradient(n.x, n.y, 10, n.x, n.y, 22);
+    g.addColorStop(0, 'rgba(0,212,255,0.1)');
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+
+  if (isHovered) {
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, 26, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(0,212,255,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // icon
+  ctx.font = n.type === 'user' ? '20px serif' : '22px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const icon = n.type === 'lb' ? '⊕' :
+               n.type === 'user' ? '📱' :
+               n.status === 'down' ? '❌' : '🖥';
+
+  ctx.fillText(icon, n.x, n.y);
+
+  // label
+  ctx.font = 'bold 10px Exo 2, sans-serif';
+  ctx.fillStyle = n.type === 'user' ? '#00ff88' :
+                  n.type === 'lb'   ? '#ff6b35' : '#00d4ff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText(n.label || n.name, n.x, n.y + 14);
+
+  // request counter badge
+  if (n.requests > 0) {
+    ctx.beginPath();
+    ctx.arc(n.x + 12, n.y - 12, 8, 0, Math.PI*2);
+    ctx.fillStyle = '#ff6b35';
+    ctx.fill();
+    ctx.font = 'bold 8px Exo 2';
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(n.requests > 99 ? '99+' : n.requests, n.x + 12, n.y - 12);
+  }
+}
+
+// ══════════════════════════════════════════════
+// ANIMATION LOOP
+// ══════════════════════════════════════════════
+function animate() {
+  animPackets.forEach(p => { p.progress += p.speed; });
+  animPackets = animPackets.filter(p => p.progress < 1);
+  draw();
+  requestAnimationFrame(animate);
+}
+
+// ══════════════════════════════════════════════
+// POPULATE DROPDOWNS
+// ══════════════════════════════════════════════
+function populateCityDropdowns() {
+  const citySelect = document.getElementById('citySelect');
+  const userCity   = document.getElementById('userCity');
+  const toCity     = document.getElementById('toCity');
+
+  const activeCityCodes = [...new Set(nodes.filter(n => n.type !== 'user').map(n => n.cityCode))];
+
+  // All cities for adding server
+  citySelect.innerHTML = '<option value="">-- Choose City --</option>';
+  Object.entries(CITY_DB).forEach(([code, city]) => {
+    // skip if that city already has a node of same type
+    citySelect.innerHTML += `<option value="${code}">${city.name} (${city.code})</option>`;
+  });
+
+  // Only active cities for user
+  userCity.innerHTML = '<option value="">-- Choose City --</option>';
+  toCity.innerHTML   = '<option value="">-- Auto (nearest) --</option>';
+  activeCityCodes.forEach(code => {
+    const city = CITY_DB[code];
+    userCity.innerHTML += `<option value="${code}">${city.name}</option>`;
+    toCity.innerHTML   += `<option value="${code}">${city.name}</option>`;
+  });
+
+  // from user dropdown
+  const fromUser = document.getElementById('fromUser');
+  const users = nodes.filter(n => n.type === 'user');
+  fromUser.innerHTML = '<option value="">-- Select User --</option>';
+  users.forEach(u => {
+    fromUser.innerHTML += `<option value="${u.id}">${u.name} (${CITY_DB[u.cityCode]?.name || u.cityCode})</option>`;
+  });
+}
+
+// ══════════════════════════════════════════════
+// NODE LIST PANEL
+// ══════════════════════════════════════════════
+function updateNodeList() {
+  const list = document.getElementById('nodeList');
+  list.innerHTML = '';
+
+  nodes.forEach(n => {
+    const icon = n.type === 'user' ? '📱' : n.type === 'lb' ? '⊕' : '🖥';
+    const color = n.type === 'user' ? 'var(--user-color)' :
+                  n.type === 'lb'   ? 'var(--lb-color)' : 'var(--server-color)';
+
+    list.innerHTML += `
+      <div class="node-item" onclick="highlightNode('${n.id}')">
+        <span class="node-icon">${icon}</span>
+        <div class="node-info">
+          <div class="node-name" style="color:${color}">${n.name}</div>
+          <div class="node-sub">${CITY_DB[n.cityCode]?.name || ''} · ${n.requests} reqs</div>
+        </div>
+        <div class="node-status ${n.status === 'down' ? 'down' : ''}"></div>
+      </div>`;
+  });
+
+  document.getElementById('activeNodes').textContent = nodes.filter(n => n.status === 'up').length;
+}
+
+function highlightNode(id) {
+  hoveredNode = nodes.find(n => n.id === id) || null;
+}
+
+// ══════════════════════════════════════════════
+// ADD SERVER NODE
+// ══════════════════════════════════════════════
+function addServerNode() {
+  const cityCode = document.getElementById('citySelect').value;
+  const type     = document.getElementById('nodeType').value;
+
+  if (!cityCode) { logMsg('⚠ Select a city first!', 'warn'); return; }
+
+  // prevent duplicate same-type node in same city
+  if (nodes.find(n => n.cityCode === cityCode && n.type === type)) {
+    logMsg(`⚠ ${CITY_DB[cityCode].name} already has a ${type}!`, 'warn');
+    return;
+  }
+
+  const city = CITY_DB[cityCode];
+  const pos  = cityToXY(cityCode);
+
+  const node = {
+    id:       `${type}_${cityCode}_${Date.now()}`,
+    cityCode,
+    type,
+    name:     `${city.name} ${type === 'lb' ? 'LB' : 'Server'}`,
+    label:    `${city.code}\n${type === 'lb' ? 'LB' : 'SRV'}`,
+    requests: 0,
+    status:   'up',
+    x:        pos.x,
+    y:        pos.y,
+  };
+
+  nodes.push(node);
+  rebuildEdges();
+  updateNodeList();
+  populateCityDropdowns();
+
+  logMsg(`✓ Added ${node.name} at ${city.name}`, 'ok');
+  logMsg(`  Connected to ${edges.filter(e => e.a === cityCode || e.b === cityCode).length} cities`, 'info');
+}
+
+// ══════════════════════════════════════════════
+// ADD USER
+// ══════════════════════════════════════════════
+function addUser() {
+  const name     = document.getElementById('userName').value.trim();
+  const cityCode = document.getElementById('userCity').value;
+
+  if (!name)     { logMsg('⚠ Enter a user name!', 'warn'); return; }
+  if (!cityCode) { logMsg('⚠ Select a city for the user!', 'warn'); return; }
+
+  const city = CITY_DB[cityCode];
+  const pos  = cityToXY(cityCode);
+
+  // offset user slightly so it doesn't overlap server
+  const angle  = (nodes.filter(n => n.cityCode === cityCode && n.type === 'user').length) * 60 * (Math.PI/180);
+  const offset = 55;
+
+  const node = {
+    id:       `user_${name}_${Date.now()}`,
+    cityCode,
+    type:     'user',
+    name,
+    label:    name,
+    requests: 0,
+    status:   'up',
+    x:        pos.x + Math.cos(angle) * offset,
+    y:        pos.y + Math.sin(angle) * offset,
+  };
+
+  nodes.push(node);
+  updateNodeList();
+  populateCityDropdowns();
+  document.getElementById('userName').value = '';
+
+  logMsg(`✓ User "${name}" connected from ${city.name}`, 'ok');
+}
+
+// ══════════════════════════════════════════════
+// SEND REQUEST (Dijkstra routing)
+// ══════════════════════════════════════════════
+async function sendRequest() {
+  const userId  = document.getElementById('fromUser').value;
+  const toCode  = document.getElementById('toCity').value;
+
+  if (!userId) { logMsg('⚠ Select a user to send from!', 'warn'); return; }
+
+  const user = nodes.find(n => n.id === userId);
+  if (!user) return;
+
+  const fromCity = user.cityCode;
+
+  // Find target city
+  let targetCity = toCode;
+
+  if (!targetCity) {
+    // Auto: find nearest server city
+    const serverCities = [...new Set(
+      nodes.filter(n => n.type === 'server' && n.status === 'up').map(n => n.cityCode)
+    )];
+
+    if (!serverCities.length) { logMsg('✕ No servers available!', 'error'); return; }
+
+    // nearest by haversine
+    let minDist = Infinity;
+    serverCities.forEach(c => {
+      const d = haversine(fromCity, c);
+      if (d < minDist) { minDist = d; targetCity = c; }
+    });
+
+    logMsg(`◎ Auto-routing from ${CITY_DB[fromCity].name} → nearest server`, 'info');
+  }
+
+  // Dijkstra path
+  const path = dijkstra(fromCity, targetCity);
+
+  if (!path.length) {
+    logMsg(`✕ No path from ${CITY_DB[fromCity].name} to ${CITY_DB[targetCity].name}`, 'error');
+    return;
+  }
+
+  // Log route
+  const pathStr = path.map(c => CITY_DB[c].code).join(' → ');
+  logMsg(`⟶ Route: ${pathStr}`, 'route');
+
+  // Total distance
+  let totalDist = 0;
+  for (let i = 0; i < path.length - 1; i++) {
+    totalDist += haversine(path[i], path[i+1]);
+  }
+  logMsg(`  Distance: ${totalDist} km`, 'info');
+
+  // Animate packets along path
+  for (let i = 0; i < path.length - 1; i++) {
+    const aNode = nodes.find(n => n.cityCode === path[i]   && n.type !== 'user');
+    const bNode = nodes.find(n => n.cityCode === path[i+1] && n.type !== 'user');
+    if (!aNode || !bNode) continue;
+
+    const startX = i === 0 ? user.x : aNode.x;
+    const startY = i === 0 ? user.y : aNode.y;
+
+    animPackets.push({
+      x1: startX, y1: startY,
+      x2: bNode.x, y2: bNode.y,
+      progress: 0,
+      speed: 0.008 + Math.random() * 0.004,
+      color: '#00d4ff',
+    });
+  }
+
+  // Hit server — real fetch if running
+  const targetServer = nodes.find(n => n.cityCode === targetCity && n.type === 'server');
+  if (targetServer) {
+    targetServer.requests++;
+    user.requests++;
+    totalReqs++;
+    document.getElementById('totalReqs').textContent = totalReqs;
+
+    try {
+      const res  = await fetch(`http://localhost:8080/${targetCity}/`);
+      const data = await res.json();
+      logMsg(`✓ ${data.server} responded (req #${data.requestCount})`, 'ok');
+    } catch {
+      logMsg(`✓ ${targetServer.name} responded (simulated)`, 'ok');
+    }
+
+    updateNodeList();
+  }
+}
+
+// ══════════════════════════════════════════════
+// LOG
+// ══════════════════════════════════════════════
+function logMsg(msg, type = 'info') {
+  const out = document.getElementById('logOutput');
+  const ts  = new Date().toLocaleTimeString('en-US', { hour12: false });
+  const el  = document.createElement('div');
+  el.className = `log-entry ${type}`;
+  el.innerHTML = `<span class="log-ts">${ts}</span>${msg}`;
+  out.appendChild(el);
+  out.scrollTop = out.scrollHeight;
+
+  // keep last 80
+  while (out.children.length > 80) out.removeChild(out.firstChild);
+}
+
+// ══════════════════════════════════════════════
+// CANVAS MOUSE — tooltip
+// ══════════════════════════════════════════════
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx   = e.clientX - rect.left;
+  const my   = e.clientY - rect.top;
+  const tip  = document.getElementById('tooltip');
+
+  hoveredNode = null;
+  for (const n of nodes) {
+    const dx = mx - n.x, dy = my - n.y;
+    if (Math.sqrt(dx*dx + dy*dy) < 24) {
+      hoveredNode = n;
+      tip.style.display = 'block';
+      tip.style.left = (e.clientX + 16) + 'px';
+      tip.style.top  = (e.clientY - 10) + 'px';
+      document.getElementById('tt-name').textContent   = n.name;
+      document.getElementById('tt-type').textContent   = n.type.toUpperCase();
+      document.getElementById('tt-city').textContent   = CITY_DB[n.cityCode]?.name || '-';
+      document.getElementById('tt-reqs').textContent   = n.requests;
+      document.getElementById('tt-status').textContent = n.status.toUpperCase();
+      return;
+    }
+  }
+  tip.style.display = 'none';
+});
+
+canvas.addEventListener('mouseleave', () => {
+  document.getElementById('tooltip').style.display = 'none';
+  hoveredNode = null;
+});
+
+// ══════════════════════════════════════════════
+// CLEAR ALL
+// ══════════════════════════════════════════════
+function clearAll() {
+  if (!confirm('Reset all nodes?')) return;
+  nodes = []; edges = []; totalReqs = 0; animPackets = [];
+  document.getElementById('totalReqs').textContent = '0';
+  updateNodeList();
+  populateCityDropdowns();
+  logMsg('↺ Dashboard reset', 'warn');
+}
+
+// Modal helpers (unused but wired)
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+
+// ══════════════════════════════════════════════
+// INIT — preload default nodes
+// ══════════════════════════════════════════════
+function init() {
+  resizeCanvas();
+
+  // Default nodes
+  const defaults = [
+    { city: 'isb', type: 'server' },
+    { city: 'lhr', type: 'server' },
+    { city: 'khi', type: 'server' },
+    { city: 'pew', type: 'server' },
+    { city: 'mux', type: 'server' },
+    { city: 'isb', type: 'lb' },
+  ];
+
+  defaults.forEach(d => {
+    const city = CITY_DB[d.city];
+    const pos  = cityToXY(d.city);
+    nodes.push({
+      id:       `${d.type}_${d.city}_init`,
+      cityCode: d.city,
+      type:     d.type,
+      name:     `${city.name} ${d.type === 'lb' ? 'LB' : 'Server'}`,
+      label:    `${city.code} ${d.type === 'lb' ? 'LB' : 'SRV'}`,
+      requests: 0,
+      status:   'up',
+      x:        pos.x + (d.type === 'lb' ? 20 : 0),
+      y:        pos.y + (d.type === 'lb' ? 20 : 0),
+    });
+  });
+
+  rebuildEdges();
+  updateNodeList();
+  populateCityDropdowns();
+
+  logMsg('⬡ PAK-NET Dashboard initialized', 'ok');
+  logMsg('  5 servers + 1 LB loaded', 'info');
+  logMsg('  Dijkstra routing active', 'route');
+  logMsg('  Add cities/users from left panel', 'info');
+
+  animate();
+}
+
+init();
+</script>
 </body>
 </html>
