@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Network Dashboard</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+
+    .box {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px;
+      display: inline-block;
+      width: 150px;
+    }
+
+    .up { color: green; }
+    .down { color: red; }
+  </style>
+</head>
+<body>
+
+<h2>🌐 Network Control Dashboard</h2>
+
+<select id="location">
+  <option value="isb">Islamabad</option>
+  <option value="lhr">Lahore</option>
+  <option value="khi">Karachi</option>
+</select>
+
+<button onclick="sendRequest()">Send Traffic</button>
+
+<h3>📊 Live Response</h3>
+<p id="output"></p>
+
+<h3>📡 Server Stats</h3>
+
+<div class="box">
+  ISB: <span id="isb" class="up">UP</span><br>
+  Requests: <span id="isbCount">0</span>
+</div>
+
+<div class="box">
+  LHR: <span id="lhr" class="up">UP</span><br>
+  Requests: <span id="lhrCount">0</span>
+</div>
+
+<div class="box">
+  KHI: <span id="khi" class="up">UP</span><br>
+  Requests: <span id="khiCount">0</span>
+</div>
+
+<script>
+
+let stats = { isb:0, lhr:0, khi:0 };
+
+async function sendRequest() {
+
+  const loc = document.getElementById("location").value;
+
+  const priority = {
+    isb: ["isb", "lhr", "khi"],
+    lhr: ["lhr", "isb", "khi"],
+    khi: ["khi", "lhr", "isb"]
+  };
+
+  for (let server of priority[loc]) {
+    try {
+
+      const res = await fetch(`http://localhost:8080/${server}/`);
+      const data = await res.text();
+
+      stats[server]++;
+      document.getElementById(server+"Count").innerText = stats[server];
+
+      document.getElementById("output").innerText =
+        `Served by ${server.toUpperCase()} → ${data}`;
+
+      return;
+
+    } catch (err) {
+      document.getElementById(server).innerText = "DOWN";
+      document.getElementById(server).className = "down";
+    }
+  }
+
+  document.getElementById("output").innerText = "All servers failed!";
+}
+
+</script>
+
+</body>
+</html>

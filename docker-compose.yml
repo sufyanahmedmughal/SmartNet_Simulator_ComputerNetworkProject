@@ -1,0 +1,39 @@
+version: "3"
+
+services:
+  isb:
+    build: .
+    container_name: isb_server
+    environment:
+      - SERVER_NAME=ISB Server
+    expose:
+      - "3000"
+
+  lhr:
+    build: .
+    container_name: lhr_server
+    environment:
+      - SERVER_NAME=LHR Server
+    expose:
+      - "3000"
+
+  khi:
+    build: .
+    container_name: khi_server
+    environment:
+      - SERVER_NAME=KHI Server
+    expose:
+      - "3000"
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx_lb
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+    depends_on:
+      - isb
+      - lhr
+      - khi
