@@ -1,6 +1,7 @@
-version: "3"
+version: "3.8"
 
 services:
+  # ── ISB Backend Server ─────────────────────────────────────────────────
   isb:
     build: .
     container_name: isb_server
@@ -9,7 +10,10 @@ services:
       - CITY_CODE=isb
     expose:
       - "3000"
+    networks:
+      - paknet
 
+  # ── LHR Backend Server ─────────────────────────────────────────────────
   lhr:
     build: .
     container_name: lhr_server
@@ -18,7 +22,10 @@ services:
       - CITY_CODE=lhr
     expose:
       - "3000"
+    networks:
+      - paknet
 
+  # ── KHI Backend Server ─────────────────────────────────────────────────
   khi:
     build: .
     container_name: khi_server
@@ -27,36 +34,49 @@ services:
       - CITY_CODE=khi
     expose:
       - "3000"
+    networks:
+      - paknet
 
-  pew:
-    build: .
-    container_name: pew_server
-    environment:
-      - SERVER_NAME=Peshawar Server
-      - CITY_CODE=pew
-    expose:
-      - "3000"
-
-  mux:
-    build: .
-    container_name: mux_server
-    environment:
-      - SERVER_NAME=Multan Server
-      - CITY_CODE=mux
-    expose:
-      - "3000"
-
+  # ── NGINX Load Balancer ────────────────────────────────────────────────
   nginx:
     image: nginx:latest
     container_name: nginx_lb
     ports:
       - "8080:80"
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./index.html:/usr/share/nginx/html/index.html
     depends_on:
       - isb
       - lhr
       - khi
-      - pew
-      - mux
+    networks:
+      - paknet
+
+  # ── Dynamic: Islamabad LB ─────────────────────────────────────────────────
+  isb_lb:
+    build: .
+    container_name: isb_lb
+    environment:
+      - SERVER_NAME=Islamabad LB
+      - CITY_CODE=isb
+    expose:
+      - "3000"
+    networks:
+      - paknet
+
+  # ── Dynamic: Quetta Server ─────────────────────────────────────────────────
+  qta_server:
+    build: .
+    container_name: qta_server
+    environment:
+      - SERVER_NAME=Quetta Server
+      - CITY_CODE=qta
+    expose:
+      - "3000"
+    networks:
+      - paknet
+
+networks:
+  paknet:
+    driver: bridge
