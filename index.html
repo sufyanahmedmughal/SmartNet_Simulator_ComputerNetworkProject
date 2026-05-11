@@ -1,1554 +1,904 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pakistan Network Dashboard</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap');
-
-    :root {
-      --bg: #080c14;
-      --panel: #0d1520;
-      --border: #1a2d4a;
-      --accent: #00d4ff;
-      --accent2: #00ff88;
-      --accent3: #ff6b35;
-      --text: #c8dff0;
-      --dim: #4a6a8a;
-      --server-color: #00d4ff;
-      --user-color: #00ff88;
-      --lb-color: #ff6b35;
-      --danger: #ff4444;
-      --warn: #ffcc00;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Exo 2', sans-serif;
-      height: 100vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .topbar {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-shrink: 0;
-      z-index: 10;
-    }
-
-    .topbar h1 {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 15px;
-      color: var(--accent);
-      letter-spacing: 2px;
-      text-shadow: 0 0 10px var(--accent);
-      white-space: nowrap;
-    }
-
-    .topbar .badge {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 3px;
-      border: 1px solid;
-      white-space: nowrap;
-    }
-
-    .badge-lb {
-      color: var(--lb-color);
-      border-color: var(--lb-color);
-    }
-
-    .badge-srv {
-      color: var(--server-color);
-      border-color: var(--server-color);
-    }
-
-    .badge-usr {
-      color: var(--user-color);
-      border-color: var(--user-color);
-    }
-
-    .topbar-right {
-      margin-left: auto;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: nowrap;
-    }
-
-    .stat-pill {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 10px;
-      color: var(--dim);
-      padding: 3px 8px;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      white-space: nowrap;
-    }
-
-    .stat-pill span {
-      color: var(--accent2);
-    }
-
-    .main {
-      display: flex;
-      flex: 1;
-      overflow: hidden;
-    }
-
-    .sidepanel {
-      width: 240px;
-      background: var(--panel);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      overflow-y: auto;
-    }
-
-    .sidepanel::-webkit-scrollbar {
-      width: 4px;
-    }
-
-    .sidepanel::-webkit-scrollbar-thumb {
-      background: var(--border);
-      border-radius: 2px;
-    }
-
-    .section-title {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 9px;
-      letter-spacing: 2px;
-      color: var(--dim);
-      padding: 10px 14px 5px;
-      border-bottom: 1px solid var(--border);
-      text-transform: uppercase;
-    }
-
-    .form-group {
-      padding: 8px 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 10px;
-      color: var(--dim);
-      margin-bottom: 4px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .form-group select,
-    .form-group input {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 5px 8px;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 11px;
-      border-radius: 4px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .form-group select:focus,
-    .form-group input:focus {
-      border-color: var(--accent);
-    }
-
-    .btn {
-      display: block;
-      width: calc(100% - 28px);
-      margin: 7px 14px;
-      padding: 7px;
-      border: none;
-      border-radius: 4px;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 1px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: var(--bg);
-    }
-
-    .btn-primary:hover {
-      background: #00b8d9;
-      box-shadow: 0 0 10px var(--accent);
-    }
-
-    .btn-green {
-      background: var(--accent2);
-      color: var(--bg);
-    }
-
-    .btn-green:hover {
-      background: #00e07a;
-      box-shadow: 0 0 10px var(--accent2);
-    }
-
-    .btn-danger {
-      background: transparent;
-      color: var(--danger);
-      border: 1px solid var(--danger);
-    }
-
-    .btn-danger:hover {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .node-list {
-      padding: 4px 10px;
-    }
-
-    .node-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 6px;
-      border-radius: 4px;
-      margin-bottom: 2px;
-      font-size: 11px;
-      border: 1px solid transparent;
-      transition: all 0.2s;
-    }
-
-    .node-item:hover {
-      border-color: var(--border);
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .node-icon {
-      font-size: 13px;
-    }
-
-    .node-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .node-name {
-      font-size: 10px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .node-sub {
-      font-size: 9px;
-      color: var(--dim);
-      font-family: 'Share Tech Mono', monospace;
-    }
-
-    .node-toggle {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 1px solid;
-      background: transparent;
-      cursor: pointer;
-      font-size: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: all 0.2s;
-    }
-
-    .node-toggle.on {
-      border-color: var(--accent2);
-      color: var(--accent2);
-    }
-
-    .node-toggle.off {
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-
-    .node-toggle:hover {
-      transform: scale(1.15);
-    }
-
-    .node-stress {
-      width: 20px;
-      height: 20px;
-      border-radius: 3px;
-      border: 1px solid var(--warn);
-      background: transparent;
-      cursor: pointer;
-      font-size: 9px;
-      color: var(--warn);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: all 0.2s;
-    }
-
-    .node-stress:hover {
-      background: var(--warn);
-      color: var(--bg);
-    }
-
-    .map-area {
-      flex: 1;
-      position: relative;
-      overflow: hidden;
-      cursor: grab;
-    }
-
-    .map-area.grabbing {
-      cursor: grabbing;
-    }
-
-    #mapCanvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    .zoom-controls {
-      position: absolute;
-      bottom: 16px;
-      right: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      z-index: 20;
-    }
-
-    .zoom-btn {
-      width: 32px;
-      height: 32px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 4px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
-      font-family: 'Share Tech Mono', monospace;
-    }
-
-    .zoom-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      box-shadow: 0 0 8px rgba(0, 212, 255, 0.3);
-    }
-
-    .zoom-label {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 9px;
-      color: var(--dim);
-      text-align: center;
-    }
-
-    .log-panel {
-      width: 260px;
-      background: var(--panel);
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-    }
-
-    .log-header {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 9px;
-      letter-spacing: 2px;
-      color: var(--dim);
-      padding: 10px 14px 5px;
-      border-bottom: 1px solid var(--border);
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .log-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent2);
-      animation: blink 1.4s infinite;
-    }
-
-    @keyframes blink {
-
-      0%,
-      100% {
-        opacity: 1;
-      }
-
-      50% {
-        opacity: 0.2;
-      }
-    }
-
-    #logOutput {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 10px;
-    }
-
-    #logOutput::-webkit-scrollbar {
-      width: 4px;
-    }
-
-    #logOutput::-webkit-scrollbar-thumb {
-      background: var(--border);
-    }
-
-    .log-entry {
-      padding: 3px 5px;
-      border-radius: 3px;
-      margin-bottom: 2px;
-      line-height: 1.5;
-      animation: fadeIn 0.3s ease;
-      border-left: 2px solid transparent;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateX(-4px);
-      }
-
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
-
-    .log-entry.info {
-      color: var(--text);
-      border-color: var(--dim);
-    }
-
-    .log-entry.ok {
-      color: var(--accent2);
-      border-color: var(--accent2);
-    }
-
-    .log-entry.warn {
-      color: var(--lb-color);
-      border-color: var(--lb-color);
-    }
-
-    .log-entry.error {
-      color: var(--danger);
-      border-color: var(--danger);
-    }
-
-    .log-entry.route {
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .log-entry.stress {
-      color: var(--warn);
-      border-color: var(--warn);
-    }
-
-    .log-ts {
-      color: var(--dim);
-      font-size: 9px;
-      display: block;
-    }
-
-    .send-panel {
-      border-top: 1px solid var(--border);
-      padding: 10px;
-    }
-
-    .send-panel label {
-      font-size: 9px;
-      color: var(--dim);
-      display: block;
-      margin-bottom: 4px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
-    .send-row {
-      display: flex;
-      gap: 5px;
-      margin-bottom: 5px;
-    }
-
-    .send-row select {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 7px;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 10px;
-      border-radius: 4px;
-      outline: none;
-    }
-
-    .send-row select:focus {
-      border-color: var(--accent);
-    }
-
-    .btn-send {
-      padding: 6px 12px;
-      background: var(--accent2);
-      color: var(--bg);
-      border: none;
-      border-radius: 4px;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      letter-spacing: 1px;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-
-    .btn-send:hover {
-      background: #00e07a;
-      box-shadow: 0 0 10px var(--accent2);
-    }
-
-    .tooltip {
-      position: fixed;
-      background: var(--panel);
-      border: 1px solid var(--accent);
-      border-radius: 6px;
-      padding: 8px 11px;
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 10px;
-      pointer-events: none;
-      z-index: 100;
-      display: none;
-      min-width: 170px;
-      box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
-    }
-
-    .tooltip .tt-name {
-      color: var(--accent);
-      font-size: 11px;
-      margin-bottom: 4px;
-    }
-
-    .tooltip .tt-row {
-      color: var(--dim);
-      margin-bottom: 2px;
-    }
-
-    .tooltip .tt-row span {
-      color: var(--text);
-    }
-
-    .tt-load-bar {
-      width: 100%;
-      height: 5px;
-      background: var(--border);
-      border-radius: 3px;
-      overflow: hidden;
-      margin-top: 5px;
-    }
-
-    .tt-load-fill {
-      height: 100%;
-      border-radius: 3px;
-    }
-
-    .scan-line {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      opacity: 0.2;
-      animation: scan 5s linear infinite;
-      pointer-events: none;
-    }
-
-    @keyframes scan {
-      0% {
-        top: 0;
-      }
-
-      100% {
-        top: 100%;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PakNet — Docker Topology</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060a0e;
+  --panel: #0b1015;
+  --panel2: #0e1419;
+  --border: #162030;
+  --green: #00ff88;
+  --green2: #00cc66;
+  --dim: #1a2f1a;
+  --text: #b8ccb8;
+  --muted: #3a5a4a;
+  --server: #29b6f6;
+  --lb: #ffa726;
+  --city-col: #69f0ae;
+  --user-col: #ff6090;
+  --red: #ff3355;
+  --glow-g: 0 0 14px #00ff8855;
+  --glow-b: 0 0 14px #29b6f655;
+  --glow-o: 0 0 14px #ffa72655;
+  --mono: 'Share Tech Mono', monospace;
+  --ui: 'Rajdhani', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--ui);height:100vh;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:8px 18px;display:flex;align-items:center;gap:14px;flex-shrink:0;z-index:10}
+.logo{font-family:var(--mono);font-size:18px;color:var(--green);letter-spacing:5px;text-shadow:var(--glow-g)}
+.logo span{color:var(--muted)}
+.hstats{margin-left:auto;display:flex;gap:10px;font-family:var(--mono);font-size:11px}
+.hpill{background:#0d1a10;border:1px solid var(--border);padding:3px 10px;border-radius:2px}
+.hpill b{color:var(--green)}
+
+.workspace{display:flex;flex:1;overflow:hidden}
+
+.side{width:272px;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+.sec{border-bottom:1px solid var(--border);padding:11px 13px}
+.sec-title{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:3px;margin-bottom:9px;text-transform:uppercase}
+label{font-size:11px;color:var(--muted);display:block;margin-bottom:3px;font-family:var(--mono)}
+select,input[type=text],input[type=number]{width:100%;background:var(--bg);border:1px solid #1a2a20;color:var(--text);padding:5px 8px;font-family:var(--mono);font-size:11px;margin-bottom:7px;outline:none;border-radius:2px;transition:border-color .2s}
+select:focus,input:focus{border-color:var(--green2)}
+select option{background:#0d1a10}
+.btn{width:100%;padding:6px;font-family:var(--ui);font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;border:none;cursor:pointer;border-radius:2px;transition:all .15s;margin-bottom:4px}
+.btn-g{background:var(--green2);color:#000}.btn-g:hover{background:var(--green);box-shadow:var(--glow-g)}
+.btn-b{background:#1a4a66;color:#aaddff}.btn-b:hover{background:#29b6f6;color:#000}
+.btn-o{background:#4a2a00;color:var(--lb)}.btn-o:hover{background:var(--lb);color:#000}
+.btn-r{background:#2a0a15;color:var(--red);border:1px solid #441122}.btn-r:hover{background:var(--red);color:#fff}
+.btn-y{background:#2a2a00;color:#ffee58;border:1px solid #3a3a00}.btn-y:hover{background:#ffee58;color:#000}
+.btn-p{background:#1a1a3a;color:#bb99ff;border:1px solid #2a2a4a}.btn-p:hover{background:#9966ff;color:#fff}
+
+.nlist{max-height:160px;overflow-y:auto}
+.nitem{display:flex;align-items:center;gap:7px;padding:4px 7px;border-radius:2px;cursor:pointer;margin-bottom:2px;border:1px solid transparent;font-size:11px;transition:background .15s}
+.nitem:hover{background:var(--dim)}
+.nitem.sel{border-color:var(--green2);background:#0a1f0a}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-server{background:var(--server);box-shadow:0 0 5px var(--server)}
+.dot-lb{background:var(--lb);box-shadow:0 0 5px var(--lb);border-radius:1px}
+.dot-city{background:var(--city-col)}
+.dot-user{background:var(--user-col)}
+
+.cv-wrap{flex:1;position:relative;overflow:hidden;background:var(--bg)}
+#cv{width:100%;height:100%;display:block;cursor:grab}
+#cv.grabbing{cursor:grabbing}
+#cv.hover-node{cursor:pointer}
+
+.zoom-ctrl{position:absolute;bottom:16px;right:16px;display:flex;flex-direction:column;gap:4px;z-index:5}
+.z-btn{width:32px;height:32px;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:2px;font-family:var(--mono);transition:all .15s}
+.z-btn:hover{background:var(--dim);color:var(--green);border-color:var(--green2)}
+
+/* Legend */
+.legend{position:absolute;top:12px;right:12px;background:rgba(11,16,21,0.9);border:1px solid var(--border);padding:8px 12px;font-family:var(--mono);font-size:10px;line-height:2;z-index:5}
+.leg-row{display:flex;align-items:center;gap:8px;color:var(--muted)}
+
+.tip{position:absolute;background:#0a1f0a;border:1px solid var(--green2);padding:7px 11px;font-family:var(--mono);font-size:10px;line-height:1.9;pointer-events:none;display:none;z-index:20;max-width:240px;box-shadow:var(--glow-g)}
+.tip.show{display:block}
+
+.cv-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--mono);font-size:12px;color:#1a3a1a;text-align:center;pointer-events:none;letter-spacing:2px;line-height:2}
+
+.log{background:var(--panel);border-top:1px solid var(--border);height:115px;overflow-y:auto;padding:7px 14px;flex-shrink:0}
+.log-title{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:3px;margin-bottom:5px}
+.lentry{font-family:var(--mono);font-size:10px;line-height:1.7;color:#4a7a5a}
+.lentry.ok{color:var(--green)}.lentry.err{color:var(--red)}.lentry.inf{color:#7ab8e8}.lentry.warn{color:var(--lb)}
+
+.cstat{font-family:var(--mono);font-size:10px;line-height:1.8;color:#4a6a5a;padding:2px 0;border-bottom:1px solid #0d1a10}
+.cstat:last-child{border:none}
+.cstat b{color:var(--server)}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+
+@keyframes dash-anim{to{stroke-dashoffset:-20}}
+</style>
 </head>
-
 <body>
 
-  <div class="topbar">
-    <h1>📡 PAK-NET DASHBOARD</h1>
-    <div class="badge badge-srv">⬡ SERVERS</div>
-    <div class="badge badge-lb">⊕ LOAD BALANCERS</div>
-    <div class="badge badge-usr">◎ USERS</div>
-    <div class="topbar-right">
-      <div class="stat-pill">Requests: <span id="totalReqs">0</span></div>
-      <div class="stat-pill">Active: <span id="activeNodes">0</span></div>
-      <div class="stat-pill">Algo: <span>Dijkstra</span></div>
+<header>
+  <div class="logo">PAK<span>NET</span> //</div>
+  <div style="font-size:12px;color:var(--muted);font-family:var(--mono)">DOCKER TOPOLOGY</div>
+  <div class="hstats">
+    <div class="hpill">Nodes:<b id="h-nodes">0</b></div>
+    <div class="hpill">LB:<b id="h-lbs">0</b></div>
+    <div class="hpill">SV:<b id="h-svs">0</b></div>
+    <div class="hpill">Users:<b id="h-users">0</b></div>
+    <div class="hpill" id="h-active" style="color:var(--muted)">IDLE</div>
+  </div>
+</header>
+
+<div class="workspace">
+  <div class="side">
+
+    <div class="sec">
+      <div class="sec-title">// Docker Sync</div>
+      <div style="font-size:10px;color:var(--muted);font-family:var(--mono);margin-bottom:7px;line-height:1.7">
+        Names need city alias: <span style="color:#4a8a5a">isb lhr khi rwp pew qta mux fsd hyd skz</span><br>
+        e.g. <span style="color:var(--green2)">isb-server-1</span>, <span style="color:var(--lb)">lb_isb</span>
+      </div>
+      <button class="btn btn-y" onclick="syncContainers()">⟳ Sync Docker Containers</button>
+      <button class="btn btn-p" onclick="reloadLB()">↻ Reload NGINX Config</button>
     </div>
+
+    <div class="sec">
+      <div class="sec-title">// Add Node</div>
+      <label>City</label>
+      <select id="add-city"><option value="">— select —</option></select>
+      <label>Type</label>
+      <select id="add-type">
+        <option value="city">Only City (virtual)</option>
+        <option value="server">Server (Ubuntu Docker)</option>
+        <option value="lb">Load Balancer (NGINX)</option>
+      </select>
+      <label>Name (optional)</label>
+      <input type="text" id="add-name" placeholder="auto if blank">
+      <button class="btn btn-g" onclick="addNode()">+ Add Node</button>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">// Nodes <span id="sel-node-name" style="color:var(--green2)"></span></div>
+      <div class="nlist" id="nlist"><div style="color:var(--muted);font-size:10px;font-family:var(--mono)">No nodes.</div></div>
+      <br>
+      <button class="btn btn-r" onclick="removeSelected()">✕ Remove Selected</button>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">// Container Stats</div>
+      <div id="cstats" style="max-height:110px;overflow-y:auto"><div style="color:var(--muted);font-size:10px;font-family:var(--mono)">—</div></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">// Add User</div>
+      <label>Name</label>
+      <input type="text" id="u-name" placeholder="Ahmad">
+      <label>City (must be in topology)</label>
+      <select id="u-city"><option value="">— select —</option></select>
+      <button class="btn btn-b" onclick="addUser()">+ Add User</button>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">// Send Request</div>
+      <label>User</label>
+      <select id="r-user"><option value="">— select —</option></select>
+      <label>CPU Burn (sec)</label>
+      <input type="number" id="r-sec" value="4" min="1" max="30">
+      <button class="btn btn-o" onclick="sendRequest()">▶ Send Request</button>
+    </div>
+
   </div>
 
-  <div class="main">
+  <div class="cv-wrap">
+    <canvas id="cv"></canvas>
+    <div class="cv-hint" id="cv-hint">Add nodes or sync Docker<br><span style="font-size:10px;color:#1a3a1a">PAKNET // v3</span></div>
+    <div class="tip" id="tip"></div>
 
-    <div class="sidepanel">
-      <div class="section-title">🏙 Add Node / City</div>
-      <div class="form-group">
-        <label>Select City</label>
-        <select id="citySelect">
-          <option value="">-- Choose City --</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Node Type</label>
-        <select id="nodeType">
-          <option value="city">🏙 City (Empty)</option>
-          <option value="server">🖥 Server</option>
-          <option value="lb">⊕ Load Balancer</option>
-        </select>
-      </div>
-      <button class="btn btn-primary" onclick="addServerNode()">+ Add Node</button>
-
-      <div class="section-title">👤 Add User</div>
-      <div class="form-group">
-        <label>User Name</label>
-        <input type="text" id="userName" placeholder="e.g. Ali, Sara..." />
-      </div>
-      <div class="form-group">
-        <label>Connect to City</label>
-        <select id="userCity">
-          <option value="">-- Choose City --</option>
-        </select>
-      </div>
-      <button class="btn btn-green" onclick="addUser()">+ Add User</button>
-
-      <div class="section-title">📋 Nodes</div>
-      <div class="node-list" id="nodeList"></div>
-
-      <div class="section-title">⚙ Controls</div>
-      <button class="btn btn-danger" onclick="clearAll()">✕ Reset All</button>
+    <!-- Legend -->
+    <div class="legend">
+      <div class="leg-row"><div class="dot dot-city"></div>City</div>
+      <div class="leg-row"><div class="dot dot-server"></div>Server</div>
+      <div class="leg-row"><div style="width:7px;height:7px;background:var(--lb);transform:rotate(45deg);flex-shrink:0"></div>Load Balancer</div>
+      <div class="leg-row"><div class="dot dot-user"></div>User</div>
     </div>
 
-    <div class="map-area" id="mapArea">
-      <div class="scan-line"></div>
-      <canvas id="mapCanvas"></canvas>
-      <div class="zoom-controls">
-        <button class="zoom-btn" onclick="zoomIn()">+</button>
-        <div class="zoom-label" id="zoomLabel">100%</div>
-        <button class="zoom-btn" onclick="zoomOut()">−</button>
-        <button class="zoom-btn" onclick="resetZoom()" style="font-size:11px;">⟳</button>
-      </div>
-    </div>
-
-    <div class="log-panel">
-      <div class="log-header">
-        <div class="log-dot"></div>LIVE LOG
-      </div>
-      <div id="logOutput"></div>
-      <div class="send-panel">
-        <label>Send Request</label>
-        <div class="send-row">
-          <select id="fromUser">
-            <option value="">-- Select User --</option>
-          </select>
-        </div>
-        <div class="send-row">
-          <select id="toServer">
-            <option value="">-- Auto Route --</option>
-          </select>
-          <button class="btn-send" onclick="sendRequest()">SEND</button>
-        </div>
-      </div>
+    <div class="zoom-ctrl">
+      <div class="z-btn" onclick="zoom(1.2)">+</div>
+      <div class="z-btn" onclick="zoom(1/1.2)">−</div>
+      <div class="z-btn" onclick="resetView()" title="reset" style="font-size:12px">⌂</div>
     </div>
   </div>
+</div>
 
-  <div class="tooltip" id="tooltip">
-    <div class="tt-name" id="tt-name">Node</div>
-    <div class="tt-row">Type: <span id="tt-type">-</span></div>
-    <div class="tt-row">City: <span id="tt-city">-</span></div>
-    <div class="tt-row">Requests: <span id="tt-reqs">-</span></div>
-    <div class="tt-row">Status: <span id="tt-status">-</span></div>
-    <div id="tt-load-wrap" style="display:none">
-      <div class="tt-row">Load: <span id="tt-load">0%</span></div>
-      <div class="tt-load-bar">
-        <div class="tt-load-fill" id="tt-load-fill"></div>
-      </div>
-    </div>
-  </div>
+<div class="log">
+  <div class="log-title">// SYSTEM LOG</div>
+  <div id="log"></div>
+</div>
 
-  <script>
-    // ════════════════════════════════════════════════
-    // CITY DATA
-    // ════════════════════════════════════════════════
-    const CITY_DB = {
-      isb: { name: "Islamabad", lat: 33.6844, lon: 73.0479, code: "ISB" },
-      lhr: { name: "Lahore", lat: 31.5204, lon: 74.3587, code: "LHR" },
-      khi: { name: "Karachi", lat: 24.8607, lon: 67.0011, code: "KHI" },
-      pew: { name: "Peshawar", lat: 34.0151, lon: 71.5249, code: "PEW" },
-      mux: { name: "Multan", lat: 30.1575, lon: 71.5249, code: "MUX" },
-      qta: { name: "Quetta", lat: 30.1798, lon: 66.9750, code: "QTA" },
-      fsd: { name: "Faisalabad", lat: 31.4180, lon: 73.0790, code: "FSD" },
-      rwp: { name: "Rawalpindi", lat: 33.5651, lon: 73.0169, code: "RWP" },
-      gjr: { name: "Gujranwala", lat: 32.1877, lon: 74.1945, code: "GJR" },
-      hyd: { name: "Hyderabad", lat: 25.3960, lon: 68.3578, code: "HYD" },
-      skd: { name: "Sialkot", lat: 32.4945, lon: 74.5229, code: "SKD" },
-      abt: { name: "Abbottabad", lat: 34.1463, lon: 73.2117, code: "ABT" },
-    };
+<script>
+const API = 'http://localhost:5000';
 
-    // ════════════════════════════════════════════════
-    // STATE
-    // ════════════════════════════════════════════════
-    let nodes = [];
-    let edges = [];
-    let totalReqs = 0;
-    let animPackets = [];
-    let hoveredNode = null;
-    let zoomLevel = 1, panX = 0, panY = 0;
-    let isPanning = false;
-    let panStart = { x: 0, y: 0 }, panOrigin = { x: 0, y: 0 };
-    let draggedNode = null, dragOffset = { x: 0, y: 0 };
-    let serverLoads = {};
+let nodes = [], users = [], containers = [];
+let cityCoords = {}, cityGraph = {};
+let selNodeId = null;
+let lastRoute = null;
+let activeReq = null;
 
-    // ════════════════════════════════════════════════
-    // CANVAS
-    // ════════════════════════════════════════════════
-    const canvas = document.getElementById('mapCanvas');
-    const ctx = canvas.getContext('2d');
-    const mapArea = document.getElementById('mapArea');
+// Ball animation state — array so multiple balls fly simultaneously
+let ballAnims = [];
 
-    function resizeCanvas() {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-      repositionNodes();
+// All draggable entities: nodes + users. Store world positions
+const entityPos = {}; // key: node.id or "user_"+user.id -> {x,y}
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0;
+let tx = 0, ty = 0, scale = 1;
+let dragging = false, dragEntity = null;
+let dragOffX = 0, dragOffY = 0, panStart = {x:0,y:0};
+
+const GEO = {latMin:23.5, latMax:37.5, lngMin:60.5, lngMax:77};
+const PAD = 90;
+
+function resize() {
+  W = cv.width = cv.parentElement.clientWidth;
+  H = cv.height = cv.parentElement.clientHeight;
+  render();
+}
+window.addEventListener('resize', resize);
+
+function geoToWorld(lat, lng) {
+  const nx = (lng - GEO.lngMin) / (GEO.lngMax - GEO.lngMin);
+  const ny = 1 - (lat - GEO.latMin) / (GEO.latMax - GEO.latMin);
+  return { x: PAD + nx*(W - PAD*2), y: PAD + ny*(H - PAD*2) };
+}
+function worldToScreen(wx, wy) { return {x: wx*scale+tx, y: wy*scale+ty}; }
+function screenToWorld(sx, sy) { return {x: (sx-tx)/scale, y: (sy-ty)/scale}; }
+
+function cityWorldPos(cityName) {
+  const c = cityCoords[cityName];
+  if (!c) return {x: W/2, y: H/2};
+  return geoToWorld(c.lat, c.lng);
+}
+
+function nodeWorldPos(node) {
+  if (entityPos[node.id]) return entityPos[node.id];
+  const c = cityCoords[node.city];
+  if (!c) return {x: W/2, y: H/2};
+  // Spread nodes within the same city
+  const cityNodes = nodes.filter(n => n.city === node.city && n.type !== 'city');
+  const idx = cityNodes.findIndex(n => n.id === node.id);
+  const base = geoToWorld(c.lat, c.lng);
+  if (node.type === 'city') return base;
+  const total = cityNodes.length;
+  const angle = (idx / Math.max(total, 1)) * Math.PI * 2 - Math.PI/2;
+  const r = total > 1 ? 38 : 22;
+  return { x: base.x + Math.cos(angle)*r, y: base.y + Math.sin(angle)*r };
+}
+
+function userWorldPos(user) {
+  const key = 'u_' + user.id;
+  if (entityPos[key]) return entityPos[key];
+  const c = cityCoords[user.city];
+  if (!c) return {x: W/2, y: H/2};
+  const base = geoToWorld(c.lat, c.lng);
+  // Offset users to upper-left of city
+  const ulist = users.filter(u => u.city === user.city);
+  const idx = ulist.findIndex(u => u.id === user.id);
+  return { x: base.x - 45 + idx*14, y: base.y - 42 - idx*10 };
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+let animT = 0;
+function render() {
+  if (!W || !H) return;
+  animT += 0.05;
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.save();
+  const gs = 44*scale;
+  const ox = ((tx % gs)+gs)%gs, oy = ((ty % gs)+gs)%gs;
+  ctx.strokeStyle = '#0c160c'; ctx.lineWidth = 1;
+  for(let x=ox;x<W;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(let y=oy;y<H;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(tx, ty);
+  ctx.scale(scale, scale);
+
+  // ── 1. City graph background edges ──
+  const drawn = new Set();
+  for(const city of Object.keys(cityGraph)) {
+    if(!cityCoords[city]) continue;
+    const p1 = cityWorldPos(city);
+    for(const [nb, dist] of Object.entries(cityGraph[city]||{})) {
+      const key = [city,nb].sort().join('~');
+      if(drawn.has(key)) continue; drawn.add(key);
+      if(!cityCoords[nb]) continue;
+      const p2 = cityWorldPos(nb);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = '#0e1e0e'; ctx.lineWidth = 1.5/scale;
+      ctx.stroke();
+      // Distance label
+      ctx.fillStyle = '#1a3a1a';
+      ctx.font = `${8/scale}px Share Tech Mono`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`${dist}km`, (p1.x+p2.x)/2, (p1.y+p2.y)/2 - 3/scale);
     }
-    window.addEventListener('resize', resizeCanvas);
+  }
 
-    const minLat = 23.5, maxLat = 36.5, minLon = 60.0, maxLon = 77.5;
+  // ── 2. Node-to-city connection lines ──
+  for(const node of nodes) {
+    if (node.type === 'city') continue;
+    const np = nodeWorldPos(node);
+    const cp = cityWorldPos(node.city);
+    ctx.beginPath();
+    ctx.moveTo(np.x, np.y); ctx.lineTo(cp.x, cp.y);
+    ctx.strokeStyle = nodeColor(node.type) + '33';
+    ctx.lineWidth = 1/scale;
+    ctx.setLineDash([4/scale, 4/scale]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
-    function cityToXY(cityCode) {
-      const city = CITY_DB[cityCode];
-      if (!city) return { x: 200, y: 200 };
-      const pad = 90, w = canvas.width - pad * 2, h = canvas.height - pad * 2;
-      return {
-        x: pad + ((city.lon - minLon) / (maxLon - minLon)) * w,
-        y: pad + ((maxLat - city.lat) / (maxLat - minLat)) * h,
-      };
-    }
+  // ── 3. User-to-city connection lines ──
+  for(const user of users) {
+    const up = userWorldPos(user);
+    const cp = cityWorldPos(user.city);
+    ctx.beginPath();
+    ctx.moveTo(up.x, up.y); ctx.lineTo(cp.x, cp.y);
+    ctx.strokeStyle = '#ff609044';
+    ctx.lineWidth = 1/scale;
+    ctx.setLineDash([3/scale, 5/scale]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
-    function repositionNodes() {
-      const cityGroups = {};
-      nodes.forEach(n => {
-        if (!n.cityCode) return;
-        if (!cityGroups[n.cityCode]) cityGroups[n.cityCode] = [];
-        cityGroups[n.cityCode].push(n);
-      });
-      Object.entries(cityGroups).forEach(([code, group]) => {
-        const base = cityToXY(code);
-        layoutGroup(group.filter(n => !n.pinned), base.x, base.y);
-      });
-    }
-
-    function layoutGroup(group, cx, cy) {
-      const lbs = group.filter(n => n.type === 'lb');
-      const servers = group.filter(n => n.type === 'server');
-      const users = group.filter(n => n.type === 'user');
-      const markers = group.filter(n => n.type === 'city');
-
-      markers.forEach(n => { n.x = cx; n.y = cy; n.baseX = cx; n.baseY = cy; });
-
-      lbs.forEach((n, i) => {
-        const offset = (i - (lbs.length - 1) / 2) * 70;
-        n.x = cx + offset; n.y = cy - 55;
-        n.baseX = n.x; n.baseY = n.y;
-      });
-
-      const serverRowY = cy + (lbs.length > 0 ? 30 : 0);
-      servers.forEach((n, i) => {
-        const offset = (i - (servers.length - 1) / 2) * 70;
-        n.x = cx + offset; n.y = serverRowY;
-        n.baseX = n.x; n.baseY = n.y;
-      });
-
-      const userBaseY = serverRowY + (servers.length > 0 ? 65 : 50);
-      users.forEach((n, i) => {
-        const angle = (i / Math.max(users.length, 1)) * Math.PI * 2 - Math.PI / 2;
-        const radius = 60 + Math.floor(i / 6) * 28;
-        n.x = cx + Math.cos(angle) * radius;
-        n.y = userBaseY + Math.sin(angle) * (radius * 0.5);
-        n.baseX = n.x; n.baseY = n.y;
-      });
-    }
-
-    // ════════════════════════════════════════════════
-    // ZOOM / PAN
-    // ════════════════════════════════════════════════
-    function worldToScreen(x, y) { return { sx: x * zoomLevel + panX, sy: y * zoomLevel + panY }; }
-    function screenToWorld(sx, sy) { return { x: (sx - panX) / zoomLevel, y: (sy - panY) / zoomLevel }; }
-    function zoomIn() { applyZoom(1.2); }
-    function zoomOut() { applyZoom(1 / 1.2); }
-    function resetZoom() { zoomLevel = 1; panX = 0; panY = 0; document.getElementById('zoomLabel').textContent = '100%'; }
-
-    function applyZoom(factor) {
-      const cx = canvas.width / 2, cy = canvas.height / 2;
-      panX = cx - (cx - panX) * factor;
-      panY = cy - (cy - panY) * factor;
-      zoomLevel = Math.min(4, Math.max(0.3, zoomLevel * factor));
-      document.getElementById('zoomLabel').textContent = Math.round(zoomLevel * 100) + '%';
-    }
-
-    canvas.addEventListener('wheel', e => {
-      e.preventDefault();
-      const rect = canvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-      const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
-      panX = mx - (mx - panX) * factor;
-      panY = my - (my - panY) * factor;
-      zoomLevel = Math.min(4, Math.max(0.3, zoomLevel * factor));
-      document.getElementById('zoomLabel').textContent = Math.round(zoomLevel * 100) + '%';
-    }, { passive: false });
-
-    canvas.addEventListener('mousedown', e => {
-      if (e.button !== 0) return;
-      const rect = canvas.getBoundingClientRect();
-      const wp = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
-      const hit = nodes.find(n => Math.hypot(n.x - wp.x, n.y - wp.y) < 22);
-      if (hit) {
-        draggedNode = hit;
-        dragOffset = { x: wp.x - hit.x, y: wp.y - hit.y };
-        mapArea.style.cursor = 'grabbing';
-      } else {
-        isPanning = true;
-        panStart = { x: e.clientX, y: e.clientY };
-        panOrigin = { x: panX, y: panY };
-        mapArea.classList.add('grabbing');
-      }
-    });
-    window.addEventListener('mousemove', e => {
-      if (draggedNode) {
-        const rect = canvas.getBoundingClientRect();
-        const wp = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
-        draggedNode.x = wp.x - dragOffset.x;
-        draggedNode.y = wp.y - dragOffset.y;
-        draggedNode.baseX = draggedNode.x;
-        draggedNode.baseY = draggedNode.y;
-        draggedNode.pinned = true;
-        return;
-      }
-      if (!isPanning) return;
-      panX = panOrigin.x + (e.clientX - panStart.x);
-      panY = panOrigin.y + (e.clientY - panStart.y);
-    });
-    window.addEventListener('mouseup', () => {
-      draggedNode = null; mapArea.style.cursor = '';
-      isPanning = false; mapArea.classList.remove('grabbing');
-    });
-
-    // ════════════════════════════════════════════════
-    // HAVERSINE
-    // ════════════════════════════════════════════════
-    function haversine(c1, c2) {
-      const R = 6371, d2r = Math.PI / 180;
-      const dLat = (CITY_DB[c2].lat - CITY_DB[c1].lat) * d2r;
-      const dLon = (CITY_DB[c2].lon - CITY_DB[c1].lon) * d2r;
-      const a = Math.sin(dLat / 2) ** 2 +
-        Math.cos(CITY_DB[c1].lat * d2r) * Math.cos(CITY_DB[c2].lat * d2r) * Math.sin(dLon / 2) ** 2;
-      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-    }
-
-    // ════════════════════════════════════════════════
-    // EDGES
-    // ════════════════════════════════════════════════
-    function rebuildEdges() {
-      edges = [];
-      const cities = [...new Set(nodes.filter(n => n.cityCode && n.type !== 'user').map(n => n.cityCode))];
-      for (let i = 0; i < cities.length; i++)
-        for (let j = i + 1; j < cities.length; j++)
-          edges.push({ a: cities[i], b: cities[j], dist: haversine(cities[i], cities[j]) });
-    }
-
-    // ════════════════════════════════════════════════
-    // DIJKSTRA
-    // ════════════════════════════════════════════════
-    function dijkstra(fromCity, toCity) {
-      const cities = [...new Set(nodes.filter(n => n.cityCode && n.type !== 'user').map(n => n.cityCode))];
-      if (!cities.includes(fromCity) || !cities.includes(toCity)) return [];
-      const dist = {}, prev = {};
-      cities.forEach(c => { dist[c] = Infinity; prev[c] = null; });
-      dist[fromCity] = 0;
-      const visited = new Set();
-      while (true) {
-        let u = null;
-        cities.forEach(c => { if (!visited.has(c) && (u === null || dist[c] < dist[u])) u = c; });
-        if (!u || dist[u] === Infinity || u === toCity) break;
-        visited.add(u);
-        edges.forEach(e => {
-          let nb = e.a === u ? e.b : e.b === u ? e.a : null;
-          if (!nb) return;
-          const alt = dist[u] + e.dist;
-          if (alt < dist[nb]) { dist[nb] = alt; prev[nb] = u; }
-        });
-      }
-      const path = []; let cur = toCity;
-      while (cur) { path.unshift(cur); cur = prev[cur]; }
-      return path[0] === fromCity ? path : [];
-    }
-
-    // ════════════════════════════════════════════════
-    // LOAD HELPERS
-    // ════════════════════════════════════════════════
-    function getLoad(nodeId) { return serverLoads[nodeId] || 0; }
-    function loadColor(pct) {
-      if (pct < 40) return '#00ff88';
-      if (pct < 70) return '#ffcc00';
-      return '#ff4444';
-    }
-    function addLoad(nodeId, delta) {
-      serverLoads[nodeId] = Math.min(100, (serverLoads[nodeId] || 0) + delta);
-    }
-
-    // ── Real load polling ────────────────────────────────────────────────────
-    const lastReqCount = {};
-
-    async function pollRealLoad() {
-      const servers = nodes.filter(n => n.type === 'server' && n.status === 'up');
-      if (!servers.length) return;
-      for (const sv of servers) {
-        try {
-          const url = `http://localhost:8080/${sv.cityCode}/stats`;
-          const r = await fetch(url, { signal: AbortSignal.timeout(1500) });
-          const d = await r.json();
-          const curr = d.requestCount || 0;
-          const activeW = d.activeWorkers || 0;
-          const cores = d.cpuCores || 1;
-          const prev = lastReqCount[sv.id];
-          lastReqCount[sv.id] = curr;
-
-          if (activeW > 0) {
-            // Real: active worker pegging one core
-            serverLoads[sv.id] = Math.min(95, Math.round((activeW / cores) * 100));
-          } else if (prev != null && curr > prev) {
-            serverLoads[sv.id] = Math.min(95, (serverLoads[sv.id] || 0) + (curr - prev) * 20);
-          }
-          sv.realReqs = curr;
-        } catch { /* offline */ }
-      }
-      updateNodeList();
-    }
-    setInterval(pollRealLoad, 1500);
-
-    // Decay load when idle
-    setInterval(() => {
-      Object.keys(serverLoads).forEach(id => {
-        if (serverLoads[id] > 0) serverLoads[id] = Math.max(0, serverLoads[id] - 8);
-      });
-      updateNodeList();
-    }, 3000);
-
-    // ════════════════════════════════════════════════
-    // STRESS TEST
-    // ════════════════════════════════════════════════
-    function stressServer(nodeId) {
-      const n = nodes.find(x => x.id === nodeId);
-      if (!n || n.type !== 'server') return;
-      const amount = 35 + (Math.random() * 25 | 0);
-      addLoad(nodeId, amount);
-      n.requests += 15;
-      totalReqs += 15;
-      document.getElementById('totalReqs').textContent = totalReqs;
-      logMsg(`⚡ Stress +${amount}% on ${n.name}`, 'stress');
-      updateNodeList();
-    }
-
-    function toggleNode(nodeId) {
-      const n = nodes.find(x => x.id === nodeId);
-      if (!n) return;
-      n.status = n.status === 'up' ? 'down' : 'up';
-      logMsg(`${n.status === 'up' ? '✓ Online' : '✕ Offline'}: ${n.name}`, n.status === 'up' ? 'ok' : 'error');
-      updateNodeList();
-    }
-
-    // ════════════════════════════════════════════════
-    // DRAW
-    // ════════════════════════════════════════════════
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // ── 4. Route highlight ──
+  if (lastRoute && lastRoute.path && lastRoute.path.length > 1) {
+    for(let i=0;i<lastRoute.path.length-1;i++) {
+      const a = lastRoute.path[i], b = lastRoute.path[i+1];
+      if(!cityCoords[a]||!cityCoords[b]) continue;
+      const p1 = cityWorldPos(a), p2 = cityWorldPos(b);
+      // Animated dashed line
       ctx.save();
-      ctx.translate(panX, panY);
-      ctx.scale(zoomLevel, zoomLevel);
-
-      // Grid
-      ctx.strokeStyle = 'rgba(26,45,74,0.35)';
-      ctx.lineWidth = 0.5;
-      const gs = 40;
-      const sx = Math.floor(-panX / zoomLevel / gs) * gs - gs;
-      const sy = Math.floor(-panY / zoomLevel / gs) * gs - gs;
-      const ex = sx + canvas.width / zoomLevel + gs * 2;
-      const ey = sy + canvas.height / zoomLevel + gs * 2;
-      for (let x = sx; x < ex; x += gs) { ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x, ey); ctx.stroke(); }
-      for (let y = sy; y < ey; y += gs) { ctx.beginPath(); ctx.moveTo(sx, y); ctx.lineTo(ex, y); ctx.stroke(); }
-
-      // City-to-city edges
-      edges.forEach(e => {
-        const an = nodes.filter(n => n.cityCode === e.a && n.type !== 'user');
-        const bn = nodes.filter(n => n.cityCode === e.b && n.type !== 'user');
-        if (!an.length || !bn.length) return;
-        const ax = an[0].x, ay = an[0].y, bx = bn[0].x, by = bn[0].y;
-        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
-        ctx.strokeStyle = 'rgba(26,45,74,0.85)'; ctx.lineWidth = 1.2;
-        ctx.setLineDash([6, 6]); ctx.stroke(); ctx.setLineDash([]);
-        const mx = (ax + bx) / 2, my = (ay + by) / 2;
-        const sd = Math.hypot((bx - ax) * zoomLevel, (by - ay) * zoomLevel);
-        if (sd < 55) return;
-        ctx.fillStyle = zoomLevel > 0.7 ? '#3a6a9a' : '#2a4a6a';
-        ctx.font = '10px Share Tech Mono, monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(e.dist + ' km', mx, my - 6);
-      });
-
-      // LB↔Server intra-city
-      const cities = [...new Set(nodes.filter(n => n.cityCode && n.type !== 'user').map(n => n.cityCode))];
-      cities.forEach(code => {
-        const lbs = nodes.filter(n => n.cityCode === code && n.type === 'lb');
-        const srvs = nodes.filter(n => n.cityCode === code && n.type === 'server');
-        lbs.forEach(lb => srvs.forEach(sv => {
-          ctx.beginPath(); ctx.moveTo(lb.x, lb.y); ctx.lineTo(sv.x, sv.y);
-          ctx.strokeStyle = 'rgba(255,107,53,0.35)'; ctx.lineWidth = 1;
-          ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
-        }));
-      });
-
-      // User→infra
-      nodes.filter(n => n.type === 'user' && n.cityCode).forEach(u => {
-        const lb = nodes.find(n => n.cityCode === u.cityCode && n.type === 'lb');
-        const tgt = lb || nodes.find(n => n.cityCode === u.cityCode && n.type !== 'user');
-        if (!tgt) return;
-        ctx.beginPath(); ctx.moveTo(u.x, u.y); ctx.lineTo(tgt.x, tgt.y);
-        ctx.strokeStyle = 'rgba(0,255,136,0.25)'; ctx.lineWidth = 0.8;
-        ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
-      });
-
-      // Packets
-      animPackets.forEach(p => {
-        const t = p.progress, x = p.x1 + (p.x2 - p.x1) * t, y = p.y1 + (p.y2 - p.y1) * t;
-        ctx.beginPath(); ctx.arc(x, y, 5 / zoomLevel, 0, Math.PI * 2);
-        ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 10;
-        ctx.fill(); ctx.shadowBlur = 0;
-        const tx1 = p.x1 + (p.x2 - p.x1) * Math.max(0, t - 0.15);
-        const ty1 = p.y1 + (p.y2 - p.y1) * Math.max(0, t - 0.15);
-        ctx.beginPath(); ctx.moveTo(tx1, ty1); ctx.lineTo(x, y);
-        ctx.strokeStyle = p.color; ctx.globalAlpha = 0.35; ctx.lineWidth = 2 / zoomLevel;
-        ctx.stroke(); ctx.globalAlpha = 1;
-      });
-
-      nodes.forEach(n => drawNode(n));
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = '#00ff8899';
+      ctx.lineWidth = 2.5/scale;
+      ctx.setLineDash([8/scale, 5/scale]);
+      ctx.lineDashOffset = -animT * 4;
+      ctx.stroke();
+      ctx.setLineDash([]);
       ctx.restore();
     }
+  }
 
-    function drawNode(n) {
-      const isHovered = hoveredNode && hoveredNode.id === n.id;
-      const load = getLoad(n.id);
+  // ── 5. Ball animations (multiple simultaneous) ──
+  const stillActive = [];
+  for (const ball of ballAnims) {
+    ball.t = Math.min(ball.t + 0.038, 1);
+    const ease = t => t<0.5 ? 2*t*t : -1+(4-2*t)*t;
+    const et = ease(ball.t);
+    const bx = ball.fromX + (ball.toX - ball.fromX) * et;
+    const by = ball.fromY + (ball.toY - ball.fromY) * et;
 
-      if (n.type === 'city') {
-        const r = 7;
-        ctx.beginPath();
-        ctx.moveTo(n.x, n.y - r); ctx.lineTo(n.x + r, n.y);
-        ctx.lineTo(n.x, n.y + r); ctx.lineTo(n.x - r, n.y);
-        ctx.closePath();
-        ctx.fillStyle = isHovered ? 'rgba(160,180,220,0.35)' : 'rgba(90,120,170,0.22)';
-        ctx.fill();
-        ctx.strokeStyle = isHovered ? '#7ab0e0' : '#3a5a8a';
-        ctx.lineWidth = 1.2; ctx.stroke();
-        ctx.font = 'bold 8px Exo 2, sans-serif';
-        ctx.fillStyle = '#5a8ab0'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(n.label || n.name, n.x, n.y + r + 3);
-        return;
-      }
+    // Glow trail
+    const grad = ctx.createRadialGradient(bx, by, 0, bx, by, 16/scale);
+    grad.addColorStop(0, ball.color + 'bb');
+    grad.addColorStop(1, ball.color + '00');
+    ctx.beginPath();
+    ctx.arc(bx, by, 16/scale, 0, Math.PI*2);
+    ctx.fillStyle = grad;
+    ctx.fill();
 
-      if (n.type !== 'user' && n.status === 'up') {
-        ctx.beginPath(); ctx.arc(n.x, n.y, 22, 0, Math.PI * 2);
-        const g = ctx.createRadialGradient(n.x, n.y, 10, n.x, n.y, 22);
-        const gc = n.type === 'lb' ? '255,107,53' : '0,212,255';
-        g.addColorStop(0, `rgba(${gc},0.12)`); g.addColorStop(1, 'transparent');
-        ctx.fillStyle = g; ctx.fill();
-      }
+    // Path line
+    ctx.beginPath();
+    ctx.moveTo(ball.fromX, ball.fromY);
+    ctx.lineTo(ball.toX, ball.toY);
+    ctx.strokeStyle = ball.color + '33';
+    ctx.lineWidth = 1.5/scale;
+    ctx.setLineDash([5/scale, 5/scale]);
+    ctx.stroke();
+    ctx.setLineDash([]);
 
-      if (isHovered) {
-        ctx.beginPath(); ctx.arc(n.x, n.y, 26, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(0,212,255,0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
-      }
+    // Ball
+    ctx.beginPath();
+    ctx.arc(bx, by, 5.5/scale, 0, Math.PI*2);
+    ctx.fillStyle = ball.color;
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.2/scale;
+    ctx.stroke();
 
-      ctx.font = `${n.type === 'user' ? 18 : 20}px serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const icon = n.type === 'lb' ? '⊕' : n.type === 'user' ? '📱' : n.status === 'down' ? '❌' : '🖥';
-      ctx.globalAlpha = n.status === 'down' ? 0.45 : 1;
-      ctx.fillText(icon, n.x, n.y); ctx.globalAlpha = 1;
-
-      ctx.font = 'bold 9px Exo 2, sans-serif';
-      ctx.fillStyle = n.type === 'user' ? '#00ff88' : n.type === 'lb' ? '#ff6b35' : '#00d4ff';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      ctx.globalAlpha = n.status === 'down' ? 0.45 : 1;
-      ctx.fillText(n.label || n.name, n.x, n.y + 13); ctx.globalAlpha = 1;
-
-      // Server load bar (visual on canvas)
-      if (n.type === 'server' && n.status === 'up') {
-        const bw = 36, bh = 4, bx = n.x - bw / 2, by = n.y + 24;
-        ctx.fillStyle = 'rgba(26,45,74,0.8)';
-        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 2); ctx.fill();
-        ctx.fillStyle = loadColor(load);
-        ctx.beginPath(); ctx.roundRect(bx, by, bw * (load / 100), bh, 2); ctx.fill();
-        ctx.font = '6px Share Tech Mono,monospace';
-        ctx.fillStyle = loadColor(load); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(load + '%', n.x, by + bh + 2);
-      }
-
-      if (n.type === 'lb' && n.status === 'up') {
-        const bw = 30, bh = 3, bx = n.x - bw / 2, by = n.y + 22;
-        const lbPct = Math.min(100, (n.requests % 20) * 5);
-        ctx.fillStyle = 'rgba(26,45,74,0.7)';
-        ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 2); ctx.fill();
-        ctx.fillStyle = 'rgba(255,107,53,0.7)';
-        ctx.beginPath(); ctx.roundRect(bx, by, bw * lbPct / 100, bh, 2); ctx.fill();
-        ctx.font = '6px Share Tech Mono,monospace';
-        ctx.fillStyle = '#ff6b35'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(n.requests + 'req', n.x, by + bh + 2);
-      }
-
-      if (n.requests > 0) {
-        ctx.beginPath(); ctx.arc(n.x + 12, n.y - 12, 8, 0, Math.PI * 2);
-        ctx.fillStyle = '#ff6b35'; ctx.fill();
-        ctx.font = 'bold 7px Exo 2'; ctx.fillStyle = '#fff';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(n.requests > 99 ? '99+' : n.requests, n.x + 12, n.y - 12);
-      }
-
-      if (n.status === 'down') {
-        ctx.font = '7px Share Tech Mono,monospace'; ctx.fillStyle = '#ff4444';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText('OFFLINE', n.x, n.y - 26);
-      }
+    if (ball.t >= 1) {
+      if (ball.onDone) ball.onDone();
+    } else {
+      stillActive.push(ball);
     }
+  }
+  ballAnims = stillActive;
 
-    async function deleteNode(nodeId) {
-      const n = nodes.find(x => x.id === nodeId);
-      if (!n || !confirm(`Delete "${n.name}"?`)) return;
-      if ((n.type === 'lb' || n.type === 'server') && n.containerName) {
-        logMsg(`🐳 Removing container: ${n.containerName}…`, 'warn');
-        try {
-          const resp = await fetch('http://localhost:3001/remove', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ containerName: n.containerName })
-          });
-          const data = await resp.json();
-          logMsg(data.ok ? `✓ Container removed: ${n.containerName}` : `⚠ ${data.error}`, data.ok ? 'ok' : 'warn');
-        } catch (e) { logMsg(`⚠ Manager not reachable: ${e.message}`, 'warn'); }
-      }
-      nodes = nodes.filter(x => x.id !== nodeId);
-      delete serverLoads[nodeId];
-      rebuildEdges(); repositionNodes(); updateNodeList(); populateCityDropdowns();
-      logMsg(`🗑 Deleted: ${n.name}`, 'warn');
+
+  // ── 6. Draw nodes ──
+  // Draw city nodes first (bottom layer)
+  for(const n of nodes) { if(n.type === 'city') drawNode(n); }
+  // Then servers and LBs
+  for(const n of nodes) { if(n.type !== 'city') drawNode(n); }
+
+  // ── 7. Draw users ──
+  for(const u of users) drawUser(u);
+
+  ctx.restore();
+}
+
+function fireBall(fromWorld, toWorld, color, onDone) {
+  ballAnims.push({
+    fromX: fromWorld.x, fromY: fromWorld.y,
+    toX:   toWorld.x,   toY:   toWorld.y,
+    t: 0, color, onDone
+  });
+}
+
+function nodeColor(type) {
+  if(type==='server') return '#29b6f6';
+  if(type==='lb') return '#ffa726';
+  return '#69f0ae';
+}
+
+function drawNode(node) {
+  const p = nodeWorldPos(node);
+  const col = nodeColor(node.type);
+  const sel = node.id === selNodeId;
+  const isActive = activeReq && (activeReq.lbId===node.id || activeReq.serverId===node.id);
+
+  let r;
+  if(node.type==='city') r = 6;
+  else if(node.type==='lb') r = 14;
+  else r = 12;
+
+  // Outer glow ring for active
+  if(isActive) {
+    const pulse = 1 + 0.3*Math.sin(animT*4);
+    ctx.beginPath();
+    if(node.type==='lb') {
+      ctx.moveTo(p.x, p.y - r*pulse*1.8);
+      ctx.lineTo(p.x + r*pulse*1.8, p.y);
+      ctx.lineTo(p.x, p.y + r*pulse*1.8);
+      ctx.lineTo(p.x - r*pulse*1.8, p.y);
+      ctx.closePath();
+    } else {
+      ctx.arc(p.x, p.y, r*pulse*1.8, 0, Math.PI*2);
     }
+    ctx.fillStyle = col + '22';
+    ctx.fill();
+  }
 
-    // ════════════════════════════════════════════════
-    // ANIMATION LOOP
-    // ════════════════════════════════════════════════
-    function animate() {
-      animPackets.forEach(p => { p.progress += p.speed; });
-      animPackets = animPackets.filter(p => p.progress < 1);
-      draw();
-      requestAnimationFrame(animate);
-    }
+  // Main shape
+  ctx.beginPath();
+  if(node.type==='lb') {
+    // Diamond
+    ctx.moveTo(p.x, p.y-r);
+    ctx.lineTo(p.x+r, p.y);
+    ctx.lineTo(p.x, p.y+r);
+    ctx.lineTo(p.x-r, p.y);
+    ctx.closePath();
+  } else if(node.type==='server') {
+    roundRect(ctx, p.x-r, p.y-r, r*2, r*2, 3);
+  } else {
+    ctx.arc(p.x, p.y, r, 0, Math.PI*2);
+  }
 
-    // ════════════════════════════════════════════════
-    // DROPDOWNS
-    // ════════════════════════════════════════════════
-    function populateCityDropdowns() {
-      const mapCodes = [...new Set(nodes.filter(n => n.cityCode).map(n => n.cityCode))];
+  ctx.fillStyle = sel ? col+'55' : (isActive ? col+'44' : col+'18');
+  ctx.fill();
+  ctx.strokeStyle = isActive ? col : (sel ? col : col+(node.type==='city'?'66':'99'));
+  ctx.lineWidth = (sel||isActive ? 2 : 1.2)/scale;
+  ctx.stroke();
 
-      const citySelect = document.getElementById('citySelect');
-      citySelect.innerHTML = '<option value="">-- Choose City --</option>';
-      Object.entries(CITY_DB).forEach(([code, city]) => {
-        citySelect.innerHTML += `<option value="${code}">${city.name} (${city.code})</option>`;
-      });
+  if(node.type !== 'city') {
+    ctx.fillStyle = col;
+    ctx.font = `bold ${10/scale}px Share Tech Mono`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(node.type==='lb'?'LB':'SV', p.x, p.y);
+    ctx.textBaseline = 'alphabetic';
+  }
 
-      const userCity = document.getElementById('userCity');
-      userCity.innerHTML = '<option value="">-- Choose City --</option>';
-      mapCodes.forEach(code => {
-        const city = CITY_DB[code]; if (!city) return;
-        const hasLB = nodes.some(n => n.cityCode === code && n.type === 'lb');
-        userCity.innerHTML += `<option value="${code}">${city.name} (${city.code})${hasLB ? ' ✦LB' : ''}</option>`;
-      });
+  // Label
+  const fs = Math.max(7, 9/scale);
+  ctx.font = `${fs}px Share Tech Mono`;
+  ctx.fillStyle = col + (node.type==='city'?'bb':'cc');
+  ctx.textAlign = 'center';
+  const label = node.type==='city' ? node.city :
+    (node.name.length>16 ? node.name.slice(0,15)+'…' : node.name);
+  ctx.fillText(label, p.x, p.y + r + 13/scale);
+  ctx.textAlign = 'left';
+}
 
-      const toServer = document.getElementById('toServer');
-      toServer.innerHTML = '<option value="">-- Auto Route --</option>';
-      nodes.filter(n => n.type === 'server').forEach(sv => {
-        toServer.innerHTML += `<option value="${sv.id}">${sv.name} (${CITY_DB[sv.cityCode]?.name || sv.cityCode})</option>`;
-      });
+function roundRect(c, x, y, w, h, r) {
+  c.moveTo(x+r,y); c.lineTo(x+w-r,y);
+  c.arcTo(x+w,y,x+w,y+r,r); c.lineTo(x+w,y+h-r);
+  c.arcTo(x+w,y+h,x+w-r,y+h,r); c.lineTo(x+r,y+h);
+  c.arcTo(x,y+h,x,y+h-r,r); c.lineTo(x,y+r);
+  c.arcTo(x,y,x+r,y,r);
+}
 
-      const fromUser = document.getElementById('fromUser');
-      fromUser.innerHTML = '<option value="">-- Select User --</option>';
-      nodes.filter(n => n.type === 'user').forEach(u => {
-        fromUser.innerHTML += `<option value="${u.id}">${u.name} (${CITY_DB[u.cityCode]?.name || u.cityCode})</option>`;
-      });
-    }
+function drawUser(user) {
+  const p = userWorldPos(user);
+  const isActive = activeReq && activeReq.userId === user.id;
 
-    // ════════════════════════════════════════════════
-    // NODE LIST
-    // ════════════════════════════════════════════════
-    function updateNodeList() {
-      const list = document.getElementById('nodeList');
-      list.innerHTML = '';
-      nodes.forEach(n => {
-        const icon = n.type === 'user' ? '📱' : n.type === 'lb' ? '⊕' : n.type === 'city' ? '🏙' : '🖥';
-        const color = n.type === 'user' ? 'var(--user-color)' : n.type === 'lb' ? 'var(--lb-color)' : n.type === 'city' ? 'var(--dim)' : 'var(--server-color)';
-        const load = getLoad(n.id);
-        const loadBar = n.type === 'server'
-          ? `<div class="node-load-bar"><div class="node-load-fill" style="width:${load}%;background:${loadColor(load)}"></div></div>`
-          : '';
-        const realReqs = n.realReqs != null ? ` · <span style="color:#7ab">r:${n.realReqs}</span>` : '';
-        const toggleBtn = (n.type === 'server' || n.type === 'lb')
-          ? `<button class="node-toggle ${n.status}" onclick="toggleNode('${n.id}')">${n.status === 'up' ? '■' : '▶'}</button>` : '';
-        const stressBtn = n.type === 'server'
-          ? `<button class="node-stress" onclick="stressServer('${n.id}')" title="Stress" style="font-size:11px">⚡</button>` : '';
-        const delBtn = `<button class="node-stress" onclick="deleteNode('${n.id}')" title="Delete" style="border-color:#ff4444;color:#ff4444;font-size:11px">🗑</button>`;
+  // Glow circle
+  if(isActive) {
+    const pulse = 1 + 0.4*Math.sin(animT*3);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 18*pulse/scale, 0, Math.PI*2);
+    ctx.fillStyle = '#ff609033';
+    ctx.fill();
+  }
 
-        list.innerHTML += `
-        <div class="node-item" style="border-color:${n.status === 'down' ? 'rgba(255,68,68,0.3)' : 'transparent'}">
-          <span class="node-icon">${icon}</span>
-          <div class="node-info">
-            <div class="node-name" style="color:${color};opacity:${n.status === 'down' ? 0.45 : 1}">${n.name}</div>
-            <div class="node-sub">${CITY_DB[n.cityCode]?.name || ''} · ${n.requests}req${n.type === 'server' ? realReqs : ''}</div>
-          </div>
-          ${loadBar}${stressBtn}${toggleBtn}${delBtn}
-        </div>`;
-      });
-      document.getElementById('activeNodes').textContent = nodes.filter(n => n.status === 'up').length;
-    }
+  // User icon circle
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, 9/scale, 0, Math.PI*2);
+  ctx.fillStyle = isActive ? '#ff609055' : '#ff609022';
+  ctx.fill();
+  ctx.strokeStyle = '#ff6090';
+  ctx.lineWidth = 1.2/scale;
+  ctx.stroke();
 
-    // ════════════════════════════════════════════════
-    // ADD NODE
-    // ════════════════════════════════════════════════
-    async function addServerNode() {
-      const cityCode = document.getElementById('citySelect').value;
-      const type = document.getElementById('nodeType').value;
-      if (!cityCode) { logMsg('⚠ Select a city first!', 'warn'); return; }
-      const city = CITY_DB[cityCode];
+  // Person icon
+  const fs = Math.max(9, 12/scale);
+  ctx.font = `${fs}px serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('👤', p.x, p.y);
+  ctx.textBaseline = 'alphabetic';
 
-      if (type === 'city') {
-        if (nodes.find(n => n.cityCode === cityCode && n.type === 'city')) {
-          logMsg(`⚠ ${city.name} already has a city marker!`, 'warn'); return;
-        }
-        nodes.push({
-          id: `city_${cityCode}_${Date.now()}`, cityCode, type: 'city',
-          name: city.name, label: city.code, requests: 0, status: 'up', x: 0, y: 0, baseX: 0, baseY: 0
-        });
-        repositionNodes(); rebuildEdges(); updateNodeList(); populateCityDropdowns();
-        logMsg(`🏙 City marker: ${city.name}`, 'info'); return;
-      }
+  // Name
+  ctx.font = `${Math.max(7, 8/scale)}px Share Tech Mono`;
+  ctx.fillStyle = '#ff6090cc';
+  ctx.textAlign = 'center';
+  ctx.fillText(user.name, p.x, p.y + 13/scale);
+  ctx.textAlign = 'left';
+}
 
-      const existingCount = nodes.filter(n => n.cityCode === cityCode && n.type === type).length;
-      const numSuffix = existingCount > 0 ? ` #${existingCount + 1}` : '';
-      const labelNum = existingCount > 0 ? `-${existingCount + 1}` : '';
-      const ts = Date.now();
-      const nodeName = `${city.name} ${type === 'lb' ? 'LB' : 'Server'}${numSuffix}`;
-      const nodeLabel = `${city.code} ${type === 'lb' ? 'LB' : 'SRV'}${labelNum}`;
+// ─── Interaction ──────────────────────────────────────────────────────────────
+function hitTest(sx, sy) {
+  const w = screenToWorld(sx, sy);
+  // Check users first (smaller target, on top)
+  for(const u of users) {
+    const p = userWorldPos(u);
+    if(Math.hypot(w.x-p.x, w.y-p.y) < 16/scale) return {type:'user', entity:u};
+  }
+  // Then nodes
+  for(const n of [...nodes].reverse()) {
+    const p = nodeWorldPos(n);
+    const r = (n.type==='city'?8:16)/scale + 2;
+    if(Math.hypot(w.x-p.x, w.y-p.y) < r) return {type:'node', entity:n};
+  }
+  return null;
+}
 
-      const addBtn = document.querySelector('button.btn.btn-primary');
-      if (addBtn) addBtn.disabled = true;
-      logMsg(`🐳 Spawning ${cityCode}_${type}…`, 'info');
-
-      try {
-        const resp = await fetch('http://localhost:3001/spawn', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type, cityCode, serverName: nodeName })
-        });
-        const data = await resp.json();
-        if (!data.ok) {
-          logMsg(`✕ Container failed: ${data.error || 'unknown'}`, 'error');
-          if (addBtn) addBtn.disabled = false; return;
-        }
-        const finalName = data.containerName || `${cityCode}_${type}`;
-        nodes.push({
-          id: `${type}_${cityCode}_${ts}`, cityCode, type,
-          name: nodeName, label: nodeLabel, requests: 0, status: 'up',
-          containerName: finalName, containerId: data.containerId, port: data.port,
-          x: 0, y: 0, baseX: 0, baseY: 0
-        });
-        repositionNodes(); rebuildEdges(); updateNodeList(); populateCityDropdowns();
-        logMsg(`✓ ${nodeName} → ${finalName} (port ${data.port})`, 'ok');
-        if (data.nginxReloaded) logMsg(`  ↳ nginx reloaded ✓`, 'ok');
-        if (data.composeUpdated) logMsg(`  ↳ compose updated ✓`, 'info');
-      } catch (err) {
-        logMsg(`✕ Manager unreachable: ${err.message}`, 'error');
-        logMsg(`  Run: python manager_api.py`, 'warn');
-      }
-      if (addBtn) addBtn.disabled = false;
-    }
-
-    // ════════════════════════════════════════════════
-    // ADD USER
-    // ════════════════════════════════════════════════
-    function addUser() {
-      const name = document.getElementById('userName').value.trim();
-      const cityCode = document.getElementById('userCity').value;
-      if (!name) { logMsg('⚠ Enter a user name!', 'warn'); return; }
-      if (!cityCode) { logMsg('⚠ Select a city!', 'warn'); return; }
-      const city = CITY_DB[cityCode];
-      const hasLB = nodes.some(n => n.cityCode === cityCode && n.type === 'lb');
-      nodes.push({
-        id: `user_${name}_${Date.now()}`, cityCode, type: 'user',
-        name, label: name, requests: 0, status: 'up', x: 0, y: 0, baseX: 0, baseY: 0
-      });
-      repositionNodes(); updateNodeList(); populateCityDropdowns();
-      document.getElementById('userName').value = '';
-      logMsg(`✓ User "${name}" in ${city.name}${hasLB ? ' (LB in city)' : ' (nearest LB)'}`, hasLB ? 'ok' : 'warn');
-    }
-
-    // ════════════════════════════════════════════════
-    // SEND REQUEST
-    // ════════════════════════════════════════════════
-    async function sendRequest() {
-      const userId = document.getElementById('fromUser').value;
-      const targetId = document.getElementById('toServer').value;
-      if (!userId) { logMsg('⚠ Select a user!', 'warn'); return; }
-      const user = nodes.find(n => n.id === userId);
-      if (!user) return;
-
-      const allLBs = nodes.filter(n => n.type === 'lb' && n.status === 'up');
-      if (!allLBs.length) { logMsg('✕ No LBs online! Add a Load Balancer first.', 'error'); return; }
-
-      allLBs.sort((a, b) => {
-        const dA = a.cityCode === user.cityCode ? 0 : haversine(user.cityCode, a.cityCode);
-        const dB = b.cityCode === user.cityCode ? 0 : haversine(user.cityCode, b.cityCode);
-        return dA - dB;
-      });
-      const userLB = allLBs[0];
-
-      let targetServer = null;
-      if (targetId) {
-        targetServer = nodes.find(n => n.id === targetId && n.type === 'server' && n.status === 'up');
-        if (!targetServer) { logMsg('✕ Target server is offline!', 'error'); return; }
-      } else {
-        const upSrvs = nodes.filter(n => n.type === 'server' && n.status === 'up');
-        if (!upSrvs.length) { logMsg('✕ No servers online!', 'error'); return; }
-        upSrvs.sort((a, b) => {
-          const ld = getLoad(a.id) - getLoad(b.id);
-          if (Math.abs(ld) > 15) return ld;
-          return haversine(userLB.cityCode, a.cityCode) - haversine(userLB.cityCode, b.cityCode);
-        });
-        targetServer = upSrvs[0];
-        logMsg(`  ↳ LB chose ${targetServer.name} (load=${getLoad(targetServer.id)}%)`, 'info');
-      }
-
-      const lbCity = userLB.cityCode;
-      const srvCity = targetServer.cityCode;
-      const path = dijkstra(lbCity, srvCity);
-      if (!path.length && lbCity !== srvCity) {
-        logMsg(`✕ No path to ${CITY_DB[srvCity].name}`, 'error'); return;
-      }
-      const fullPath = lbCity === srvCity ? [lbCity] : path;
-      const pathStr = fullPath.map(c => CITY_DB[c].code).join(' → ');
-      logMsg(`◎ ${user.name} → LB[${CITY_DB[lbCity].code}] → ${pathStr} → ${targetServer.name}`, 'route');
-
-      const GREEN_SPEED = 0.05;
-      animPackets.push({ x1: user.x, y1: user.y, x2: userLB.x, y2: userLB.y, progress: 0, speed: GREEN_SPEED, color: '#00ff88' });
-
-      const pathNodes = fullPath.map(c => {
-        return nodes.find(n => n.cityCode === c && n.type === 'lb' && n.status === 'up')
-          || nodes.find(n => n.cityCode === c && n.type !== 'user');
-      }).filter(Boolean);
-      pathNodes.push(targetServer);
-
-      const greenFrames = Math.ceil(1 / GREEN_SPEED);
-      const BLUE_SPEED = 0.04;
-      for (let i = 0; i < pathNodes.length - 1; i++) {
-        const a = pathNodes[i], b = pathNodes[i + 1];
-        animPackets.push({
-          x1: a.x, y1: a.y, x2: b.x, y2: b.y,
-          progress: -(greenFrames + i * 12) * BLUE_SPEED,
-          speed: BLUE_SPEED, color: '#00d4ff'
-        });
-      }
-
-      user.requests++; userLB.requests++; targetServer.requests++;
-      totalReqs++;
-      addLoad(targetServer.id, 3 + (Math.random() * 5 | 0));
-      document.getElementById('totalReqs').textContent = totalReqs;
-
-      try {
-        const res = await fetch(`http://localhost:8080/${srvCity}/`);
-        const data = await res.json();
-        logMsg(`✓ ${data.server} replied (req #${data.requestCount}) load=${getLoad(targetServer.id)}%`, 'ok');
-      } catch {
-        logMsg(`✓ ${targetServer.name} replied (sim) load=${getLoad(targetServer.id)}%`, 'ok');
-      }
+cv.addEventListener('mousedown', e => {
+  const hit = hitTest(e.offsetX, e.offsetY);
+  if(hit) {
+    dragEntity = hit;
+    const p = hit.type==='node' ? nodeWorldPos(hit.entity) : userWorldPos(hit.entity);
+    const sp = worldToScreen(p.x, p.y);
+    dragOffX = e.offsetX - sp.x;
+    dragOffY = e.offsetY - sp.y;
+    if(hit.type==='node') {
+      selNodeId = hit.entity.id;
+      document.getElementById('sel-node-name').textContent = hit.entity.name;
       updateNodeList();
     }
+    cv.classList.add('grabbing');
+    render();
+  } else {
+    dragging = true;
+    panStart = {x: e.offsetX-tx, y: e.offsetY-ty};
+    cv.classList.add('grabbing');
+  }
+});
 
-    // ════════════════════════════════════════════════
-    // LOG
-    // ════════════════════════════════════════════════
-    function logMsg(msg, type = 'info') {
-      const out = document.getElementById('logOutput');
-      const ts = new Date().toLocaleTimeString('en-US', { hour12: false });
-      const el = document.createElement('div');
-      el.className = `log-entry ${type}`;
-      el.innerHTML = `<span class="log-ts">${ts}</span>${msg}`;
-      out.appendChild(el);
-      out.scrollTop = out.scrollHeight;
-      while (out.children.length > 100) out.removeChild(out.firstChild);
+cv.addEventListener('mousemove', e => {
+  if(dragEntity) {
+    const wx = (e.offsetX - dragOffX - tx) / scale;
+    const wy = (e.offsetY - dragOffY - ty) / scale;
+    const key = dragEntity.type==='user' ? 'u_'+dragEntity.entity.id : dragEntity.entity.id;
+    entityPos[key] = {x:wx, y:wy};
+    render();
+    return;
+  }
+  if(dragging) {
+    tx = e.offsetX - panStart.x;
+    ty = e.offsetY - panStart.y;
+    render();
+    return;
+  }
+
+  // Tooltip
+  const hit = hitTest(e.offsetX, e.offsetY);
+  const tip = document.getElementById('tip');
+  if(hit) {
+    cv.classList.add('hover-node');
+    const ent = hit.entity;
+    if(hit.type==='node') {
+      const cstat = containers.find(c=>c.id===ent.container_id);
+      const mem = cstat ? Math.round(cstat.stats.memory/1024/1024) : 0;
+      const cpuD = cstat ? cstat.stats.cpu : 0;
+      const upstreams = ent.upstream_servers && ent.upstream_servers.length
+        ? ent.upstream_servers.join(', ') : '—';
+      tip.innerHTML = `<b style="color:${nodeColor(ent.type)}">[${ent.type.toUpperCase()}]</b> ${ent.name}<br>
+        City: ${ent.city}<br>
+        Status: <span style="color:${ent.status==='running'?'#00ff88':'#ff3355'}">${ent.status||'virtual'}</span><br>
+        ${ent.container_id?`CID: ${ent.container_id.slice(0,12)}<br>MEM: ${mem}MB CPU Δ: ${cpuD}`:'(no container)'}
+        ${ent.type==='lb'?`<br>Upstream: <span style="color:#ffa726">${upstreams}</span>`:''}`;
+    } else {
+      tip.innerHTML = `<b style="color:#ff6090">[USER]</b> ${ent.name}<br>City: ${ent.city}`;
     }
+    tip.style.left = (e.offsetX+14)+'px';
+    tip.style.top = (e.offsetY-8)+'px';
+    tip.classList.add('show');
+  } else {
+    cv.classList.remove('hover-node');
+    tip.classList.remove('show');
+  }
+});
 
-    // ════════════════════════════════════════════════
-    // TOOLTIP
-    // ════════════════════════════════════════════════
-    canvas.addEventListener('mousemove', e => {
-      if (draggedNode) { document.getElementById('tooltip').style.display = 'none'; return; }
-      const rect = canvas.getBoundingClientRect();
-      const wp = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
-      const tip = document.getElementById('tooltip');
-      hoveredNode = null;
-      for (const n of nodes) {
-        if (Math.hypot(n.x - wp.x, n.y - wp.y) < 22) {
-          hoveredNode = n;
-          const load = getLoad(n.id);
-          tip.style.display = 'block';
-          tip.style.left = (e.clientX + 16) + 'px';
-          tip.style.top = (e.clientY - 10) + 'px';
-          document.getElementById('tt-name').textContent = n.name;
-          document.getElementById('tt-type').textContent = n.type.toUpperCase();
-          document.getElementById('tt-city').textContent = CITY_DB[n.cityCode]?.name || '-';
-          document.getElementById('tt-reqs').textContent = n.requests;
-          document.getElementById('tt-status').textContent = n.status.toUpperCase();
-          const lw = document.getElementById('tt-load-wrap');
-          if (n.type === 'server') {
-            lw.style.display = 'block';
-            document.getElementById('tt-load').textContent = load + '%';
-            document.getElementById('tt-load-fill').style.width = load + '%';
-            document.getElementById('tt-load-fill').style.background = loadColor(load);
-          } else { lw.style.display = 'none'; }
-          return;
-        }
+cv.addEventListener('mouseup', () => {
+  dragEntity = null; dragging = false;
+  cv.classList.remove('grabbing');
+});
+cv.addEventListener('mouseleave', () => {
+  dragEntity = null; dragging = false;
+  cv.classList.remove('grabbing');
+  document.getElementById('tip').classList.remove('show');
+});
+
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const f = e.deltaY < 0 ? 1.1 : 1/1.1;
+  tx = e.offsetX - (e.offsetX-tx)*f;
+  ty = e.offsetY - (e.offsetY-ty)*f;
+  scale *= f;
+  render();
+}, {passive:false});
+
+function zoom(f) {
+  const cx=W/2, cy=H/2;
+  tx = cx-(cx-tx)*f; ty = cy-(cy-ty)*f; scale*=f; render();
+}
+function resetView() { tx=0; ty=0; scale=1; render(); }
+
+// ─── Animation loop ───────────────────────────────────────────────────────────
+function loop() { render(); requestAnimationFrame(loop); }
+
+// ─── API ──────────────────────────────────────────────────────────────────────
+async function apiFetch(path, opts={}) {
+  try {
+    const r = await fetch(API+path, opts);
+    return await r.json();
+  } catch(e) {
+    log('API error: '+e.message, 'err');
+    return null;
+  }
+}
+
+async function init() {
+  const d = await apiFetch('/cities');
+  if(d) {
+    cityCoords = d.coords;
+    cityGraph = d.graph;
+    populateCities(d.cities);
+  }
+  await refreshAll();
+  resize();
+  loop();
+  setInterval(refreshAll, 8000);
+}
+
+function populateCities(cities) {
+  ['add-city', 'u-city'].forEach(id => {
+    const el = document.getElementById(id);
+    el.innerHTML = '<option value="">— select —</option>';
+    cities.forEach(c => { const o=document.createElement('option'); o.value=o.textContent=c; el.appendChild(o); });
+  });
+}
+
+async function refreshAll() {
+  await refreshNodes();
+  await refreshUsers();
+  await refreshContainers();
+}
+
+async function refreshNodes() {
+  const d = await apiFetch('/topology/nodes');
+  if(!d) return;
+  nodes = d;
+  updateNodeList();
+  updateHeaders();
+}
+
+async function refreshUsers() {
+  const d = await apiFetch('/topology/users');
+  if(!d) return;
+  users = d;
+
+  const topoCities = [...new Set(nodes.map(n=>n.city))];
+  const sel = document.getElementById('u-city');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— select —</option>';
+  topoCities.forEach(c=>{const o=document.createElement('option');o.value=o.textContent=c;sel.appendChild(o)});
+  if(cur) sel.value=cur;
+
+  const rs = document.getElementById('r-user');
+  const rcur = rs.value;
+  rs.innerHTML = '<option value="">— select —</option>';
+  users.forEach(u=>{const o=document.createElement('option');o.value=u.id;o.textContent=`${u.name} (${u.city})`;rs.appendChild(o)});
+  if(rcur) rs.value=rcur;
+
+  updateHeaders();
+}
+
+async function refreshContainers() {
+  const d = await apiFetch('/containers');
+  if(!d) return;
+  containers = d;
+  const el = document.getElementById('cstats');
+  if(!d.length){el.innerHTML='<div style="color:var(--muted);font-size:10px;font-family:var(--mono)">No containers.</div>';return}
+  el.innerHTML = d.map(c=>`
+    <div class="cstat">
+      <b>${c.name.length>18?c.name.slice(0,17)+'…':c.name}</b>
+      <span style="color:${c.status==='running'?'#00ff88':'#ff3355'};margin-left:6px">${c.status}</span>
+      MEM:<span>${Math.round(c.stats.memory/1024/1024)}MB</span>
+    </div>`).join('');
+}
+
+function updateNodeList() {
+  const el = document.getElementById('nlist');
+  if(!nodes.length){el.innerHTML='<div style="color:var(--muted);font-size:10px;font-family:var(--mono)">No nodes.</div>';return}
+  el.innerHTML = nodes.map(n=>`
+    <div class="nitem ${n.id===selNodeId?'sel':''}" onclick="selectNode('${n.id}')">
+      <div class="dot dot-${n.type}"></div>
+      <div>
+        <div style="color:${nodeColor(n.type)};font-family:var(--mono);font-size:10px">${n.name}</div>
+        <div style="color:var(--muted);font-size:9px">${n.city} · ${n.type}</div>
+      </div>
+    </div>`).join('');
+}
+
+function selectNode(id) {
+  selNodeId = id;
+  const n = nodes.find(x=>x.id===id);
+  document.getElementById('sel-node-name').textContent = n?n.name:'';
+  updateNodeList();
+  render();
+}
+
+function updateHeaders() {
+  document.getElementById('h-nodes').textContent = nodes.length;
+  document.getElementById('h-lbs').textContent = nodes.filter(n=>n.type==='lb').length;
+  document.getElementById('h-svs').textContent = nodes.filter(n=>n.type==='server').length;
+  document.getElementById('h-users').textContent = users.length;
+  document.getElementById('cv-hint').style.display = nodes.length?'none':'block';
+}
+
+function nodeColor(type) {
+  if(type==='server') return '#29b6f6';
+  if(type==='lb') return '#ffa726';
+  return '#69f0ae';
+}
+
+// ─── Actions ──────────────────────────────────────────────────────────────────
+async function syncContainers() {
+  log('Syncing Docker containers…','inf');
+  const d = await apiFetch('/topology/sync-containers',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  if(!d){log('Sync failed','err');return}
+  if(d.added&&d.added.length) d.added.forEach(n=>log(`✓ Synced: ${n.name} → ${n.city} [${n.type}]`,'ok'));
+  else log('No new containers. Check names include city alias.','warn');
+  if(d.skipped&&d.skipped.length) d.skipped.forEach(s=>log(`  skip: ${s}`,''));
+  await refreshAll();
+}
+
+async function reloadLB() {
+  log('Reloading NGINX config on all LBs…','inf');
+  const d = await apiFetch('/topology/reload-lb',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  if(!d){log('Reload failed','err');return}
+  d.results.forEach(r=>log(`${r.ok?'✓':'✗'} LB ${r.lb}: ${r.msg}`, r.ok?'ok':'err'));
+  log(`Upstream pool: ${d.upstream_pool.join(', ')||'(empty)'}`, 'inf');
+}
+
+async function addNode() {
+  const city = document.getElementById('add-city').value;
+  const type = document.getElementById('add-type').value;
+  const name = document.getElementById('add-name').value.trim();
+  if(!city){log('Select a city','err');return}
+  log(`Adding ${type} in ${city}…`,'inf');
+  const d = await apiFetch('/topology/add-node',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city,type,name})});
+  if(!d||d.error){log('Failed: '+(d?.error||'unknown'),'err');return}
+  log(`✓ ${type.toUpperCase()} added: ${d.name} @ ${city}`,'ok');
+  document.getElementById('add-name').value='';
+  await refreshAll();
+}
+
+async function removeSelected() {
+  if(!selNodeId){log('Select a node first','err');return}
+  const n = nodes.find(x=>x.id===selNodeId);
+  if(!n) return;
+  log(`Removing ${n.name}…`,'warn');
+  const d = await apiFetch('/topology/remove-node',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:selNodeId})});
+  if(!d||d.error){log('Failed: '+(d?.error||'unknown'),'err');return}
+  log(`✓ Removed ${n.name}`,'ok');
+  selNodeId=null; lastRoute=null;
+  document.getElementById('sel-node-name').textContent='';
+  await refreshAll();
+}
+
+async function addUser() {
+  const name = document.getElementById('u-name').value.trim()||`User-${users.length+1}`;
+  const city = document.getElementById('u-city').value;
+  if(!city){log('Select a city for user','err');return}
+  const d = await apiFetch('/topology/add-user',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,city})});
+  if(!d||d.error){log('Failed: '+(d?.error||'unknown'),'err');return}
+  log(`✓ User "${d.name}" added in ${d.city}`,'ok');
+  document.getElementById('u-name').value='';
+  await refreshUsers();
+}
+
+async function sendRequest() {
+  const uid = document.getElementById('r-user').value;
+  const sec = parseInt(document.getElementById('r-sec').value)||4;
+  if(!uid){log('Select a user','err');return}
+
+  const user = users.find(u=>u.id===uid);
+  log(`► ${user?.name}(${user?.city}) → Dijkstra finding nearest LB…`,'inf');
+  document.getElementById('h-active').textContent='● ROUTING';
+  document.getElementById('h-active').style.color='var(--lb)';
+
+  const d = await apiFetch('/topology/send-request',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({user_id:uid, sec})
+  });
+
+  if(!d||d.error){
+    log('✗ '+(d?.error||'unknown'),'err');
+    document.getElementById('h-active').textContent='IDLE';
+    document.getElementById('h-active').style.color='var(--muted)';
+    return;
+  }
+
+  lastRoute = {path: d.path};
+  activeReq = { userId: uid, lbId: d.lb.id, serverId: d.server.id };
+
+  log(`✓ Dijkstra path: ${d.path.join(' → ')} [${d.distance_km}km]`,'ok');
+  log(`  NGINX LB: ${d.lb.name}:${d.lb.host_port} → selected upstream: ${d.nginx_upstream_picked}`,'ok');
+  log(`  CPU burn on: ${d.cpu_burned_on || d.server.name} for ${sec}s`,'warn');
+  log(`  Upstream pool: [${(d.upstream_pool||[]).join(', ')}]`,'inf');
+
+  document.getElementById('h-active').textContent='● REQUEST';
+  document.getElementById('h-active').style.color='var(--green)';
+
+  // ── Fire Phase 1: User → LB (green ball) ──
+  // Fires immediately — no waiting for previous requests
+  const userNode = users.find(u=>u.id===uid);
+  const lbNode   = nodes.find(n=>n.id===d.lb.id);
+  const svNode   = nodes.find(n=>n.id===d.server.id);
+
+  if (userNode && lbNode) {
+    fireBall(userWorldPos(userNode), nodeWorldPos(lbNode), '#00ff88', () => {
+      // ── Phase 2: LB → Server (orange ball) ──
+      if (svNode) {
+        fireBall(nodeWorldPos(lbNode), nodeWorldPos(svNode), '#ffa726', null);
       }
-      tip.style.display = 'none';
     });
-    canvas.addEventListener('mouseleave', () => {
-      document.getElementById('tooltip').style.display = 'none'; hoveredNode = null;
-    });
+  }
 
-    // ════════════════════════════════════════════════
-    // CLEAR ALL
-    // ════════════════════════════════════════════════
-    function clearAll() {
-      if (!confirm('Reset all nodes?')) return;
-      nodes = []; edges = []; totalReqs = 0; animPackets = []; serverLoads = {};
-      document.getElementById('totalReqs').textContent = '0';
-      updateNodeList(); populateCityDropdowns();
-      logMsg('↺ Dashboard reset', 'warn');
+  // Reset header after 3s regardless of animation
+  setTimeout(()=>{
+    // Only reset if no more balls flying
+    if (ballAnims.length === 0) {
+      activeReq=null; lastRoute=null;
+      document.getElementById('h-active').textContent='IDLE';
+      document.getElementById('h-active').style.color='var(--muted)';
     }
+  }, 3000);
+}
 
-    // ════════════════════════════════════════════════
-    // INIT  ← fixed: defaults declared here
-    // ════════════════════════════════════════════════
-    async function init() {
-      resizeCanvas();
+function log(msg, type='') {
+  const el = document.getElementById('log');
+  const ts = new Date().toTimeString().slice(0,8);
+  const d = document.createElement('div');
+  d.className = `lentry ${type}`;
+  d.textContent = `[${ts}] ${msg}`;
+  el.prepend(d);
+  while(el.children.length>100) el.removeChild(el.lastChild);
+}
 
-      // ── Try to load running containers from manager API ──────────────────
-      const defaults = [];  // ← FIXED: declared inside init
-
-      try {
-        const resp = await fetch('http://localhost:3001/status', { signal: AbortSignal.timeout(2000) });
-        const data = await resp.json();
-        const running = data.containers || {};
-        Object.entries(running).forEach(([cname, info]) => {
-          if (info.cityCode && info.type) {
-            defaults.push({ city: info.cityCode, type: info.type, containerName: cname, port: info.port });
-          }
-        });
-        if (defaults.length) logMsg(`🐳 Loaded ${defaults.length} containers from manager`, 'ok');
-      } catch {
-        logMsg('⚠ Manager API offline — using static defaults', 'warn');
-      }
-
-      // ── Fallback: static defaults matching docker-compose ────────────────
-      if (!defaults.length) {
-        defaults.push(
-          { city: 'lhr', type: 'lb', containerName: 'lhr_server' },
-          { city: 'lhr', type: 'server', containerName: 'lhr_server' },
-          { city: 'isb', type: 'server', containerName: 'isb_server' },
-          { city: 'khi', type: 'server', containerName: 'khi_server' },
-          { city: 'mux', type: 'server', containerName: 'mux_server' },
-          { city: 'qta', type: 'server', containerName: 'qta_server' },
-        );
-      }
-
-      defaults.forEach(d => {
-        const city = CITY_DB[d.city];
-        if (!city) return;
-        nodes.push({
-          id: `${d.type}_${d.city}_init`,
-          cityCode: d.city,
-          type: d.type,
-          name: `${city.name} ${d.type === 'lb' ? 'LB' : 'Server'}`,
-          label: `${city.code} ${d.type === 'lb' ? 'LB' : 'SRV'}`,
-          requests: 0,
-          status: 'up',
-          containerName: d.containerName || `${d.city}_${d.type}`,
-          port: d.port || null,
-          x: 0, y: 0, baseX: 0, baseY: 0,
-        });
-      });
-
-      repositionNodes();
-      rebuildEdges();
-      updateNodeList();
-      populateCityDropdowns();
-
-      logMsg('⬡ PAK-NET Dashboard initialized', 'ok');
-      logMsg('  Flow: User → nearest LB (Dijkstra) → Server', 'route');
-      logMsg('  Send a request to trigger CPU burn on the server', 'info');
-      logMsg('  Watch: docker stats in CMD for real CPU%', 'warn');
-      logMsg('  Scroll to zoom · Drag to pan · Drag nodes to reposition', 'info');
-
-      animate();
-    }
-
-    init();
-  </script>
+init();
+</script>
 </body>
-
 </html>
